@@ -1,0 +1,668 @@
+[
+  {
+    "id": "oscillation-root-cause-001",
+    "question": "Why did the inference worker oscillate between 2 and 20 replicas?",
+    "answerable": true,
+    "relevant_sources": [
+      "scaling-postmortem.md",
+      "keda-runbook.md"
+    ],
+    "relevant_chunk_ids": [
+      "scaling-postmortem.md#root-cause",
+      "keda-runbook.md#replica-oscillation"
+    ],
+    "required_facts": [
+      "unstable queue-depth metric",
+      "scale-down stabilization"
+    ],
+    "relevance": {
+      "scaling-postmortem.md#root-cause": 3,
+      "keda-runbook.md#replica-oscillation": 2
+    }
+  },
+  {
+    "id": "incident-remediation-001",
+    "question": "What remediation was applied for the scaling incident?",
+    "answerable": true,
+    "relevant_sources": [
+      "scaling-postmortem.md"
+    ],
+    "relevant_chunk_ids": [
+      "scaling-postmortem.md#remediation-applied"
+    ],
+    "required_facts": [
+      "metric smoothing",
+      "stabilization window"
+    ]
+  },
+  {
+    "id": "keda-oscillation-runbook-001",
+    "question": "Which runbook should I follow for KEDA replica oscillation?",
+    "answerable": true,
+    "relevant_sources": [
+      "keda-runbook.md"
+    ],
+    "relevant_chunk_ids": [
+      "keda-runbook.md#replica-oscillation"
+    ],
+    "required_facts": [
+      "replica oscillation"
+    ]
+  },
+  {
+    "id": "min-replicas-001",
+    "question": "What is the minimum replica count for inference-worker?",
+    "answerable": true,
+    "relevant_sources": [
+      "inference-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "inference-service.md#keda-scaling-configuration"
+    ],
+    "required_facts": [
+      "minimum replicas: 2"
+    ]
+  },
+  {
+    "id": "scaling-mechanism-001",
+    "question": "How is inference-worker scaled?",
+    "answerable": true,
+    "relevant_sources": [
+      "inference-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "inference-service.md#keda-scaling-configuration"
+    ],
+    "required_facts": [
+      "KEDA",
+      "queue depth"
+    ]
+  },
+  {
+    "id": "multiple-autoscalers-001",
+    "question": "What happens when multiple autoscalers control one workload?",
+    "answerable": true,
+    "relevant_sources": [
+      "keda-runbook.md"
+    ],
+    "relevant_chunk_ids": [
+      "keda-runbook.md#multiple-autoscalers"
+    ],
+    "required_facts": [
+      "conflicting"
+    ]
+  },
+  {
+    "id": "prometheus-metrics-001",
+    "question": "What Prometheus metrics should I monitor for inference-worker?",
+    "answerable": true,
+    "relevant_sources": [
+      "inference-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "inference-service.md#prometheus-monitoring"
+    ],
+    "required_facts": [
+      "inference_queue_depth"
+    ]
+  },
+  {
+    "id": "stabilization-importance-001",
+    "question": "Why is scale-down stabilization important for KEDA?",
+    "answerable": true,
+    "relevant_sources": [
+      "keda-runbook.md"
+    ],
+    "relevant_chunk_ids": [
+      "keda-runbook.md#scale-down-stabilization"
+    ],
+    "required_facts": [
+      "premature scale-down"
+    ]
+  },
+  {
+    "id": "activation-threshold-before-001",
+    "question": "What was the activation threshold before remediation?",
+    "answerable": true,
+    "relevant_sources": [
+      "scaling-postmortem.md"
+    ],
+    "relevant_chunk_ids": [
+      "scaling-postmortem.md#root-cause"
+    ],
+    "required_facts": [
+      "50"
+    ]
+  },
+  {
+    "id": "normal-queue-depth-001",
+    "question": "What queue depth is normal for inference-worker?",
+    "answerable": true,
+    "relevant_sources": [
+      "inference-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "inference-service.md#queue-based-processing"
+    ],
+    "required_facts": [
+      "10-30"
+    ]
+  },
+  {
+    "id": "delayed-metrics-001",
+    "question": "How do delayed Prometheus metrics affect KEDA scaling?",
+    "answerable": true,
+    "relevant_sources": [
+      "keda-runbook.md"
+    ],
+    "relevant_chunk_ids": [
+      "keda-runbook.md#unstable-metrics"
+    ],
+    "required_facts": [
+      "stale"
+    ]
+  },
+  {
+    "id": "oscillation-evidence-001",
+    "question": "What evidence supports the root cause of the oscillation incident?",
+    "answerable": true,
+    "relevant_sources": [
+      "scaling-postmortem.md"
+    ],
+    "relevant_chunk_ids": [
+      "scaling-postmortem.md#evidence",
+      "scaling-postmortem.md#root-cause"
+    ],
+    "required_facts": [
+      "ScaledObject events"
+    ]
+  },
+  {
+    "id": "max-replicas-001",
+    "question": "What is the maximum replica count for inference-worker?",
+    "answerable": true,
+    "relevant_sources": [
+      "inference-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "inference-service.md#keda-scaling-configuration"
+    ],
+    "required_facts": [
+      "20"
+    ]
+  },
+  {
+    "id": "resource-requests-001",
+    "question": "Why are missing resource requests a scaling concern?",
+    "answerable": true,
+    "relevant_sources": [
+      "keda-runbook.md"
+    ],
+    "relevant_chunk_ids": [
+      "keda-runbook.md#missing-resource-requests"
+    ],
+    "required_facts": [
+      "resource requests"
+    ]
+  },
+  {
+    "id": "similar-incident-001",
+    "question": "What previous incident had similar oscillation symptoms?",
+    "answerable": true,
+    "relevant_sources": [
+      "scaling-postmortem.md"
+    ],
+    "relevant_chunk_ids": [
+      "scaling-postmortem.md#what-happened"
+    ],
+    "required_facts": [
+      "oscillation"
+    ]
+  },
+  {
+    "id": "high-queue-runbook-001",
+    "question": "Which runbook covers high queue depth remediation?",
+    "answerable": true,
+    "relevant_sources": [
+      "keda-runbook.md",
+      "inference-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "keda-runbook.md#replica-oscillation",
+      "inference-service.md#queue-based-processing"
+    ],
+    "required_facts": [
+      "queue depth"
+    ]
+  },
+  {
+    "id": "paraphrase-oscillation-001",
+    "question": "The inference-worker keeps bouncing between min and max replicas \u2014 what runbook applies?",
+    "answerable": true,
+    "relevant_sources": [
+      "keda-runbook.md"
+    ],
+    "relevant_chunk_ids": [
+      "keda-runbook.md#replica-oscillation"
+    ]
+  },
+  {
+    "id": "exact-k8s-id-001",
+    "question": "Which namespace hosted the oscillating inference-worker Deployment?",
+    "answerable": true,
+    "relevant_sources": [
+      "scaling-postmortem.md"
+    ],
+    "relevant_chunk_ids": [
+      "scaling-postmortem.md#what-happened"
+    ],
+    "required_facts": [
+      "ml-serving"
+    ]
+  },
+  {
+    "id": "exact-metric-name-001",
+    "question": "Which Prometheus metric triggers KEDA scaling for inference-worker?",
+    "answerable": true,
+    "relevant_sources": [
+      "inference-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "inference-service.md#keda-scaling-configuration"
+    ],
+    "required_facts": [
+      "inference_queue_depth"
+    ]
+  },
+  {
+    "id": "two-source-root-cause-001",
+    "question": "What configuration issues combined to cause replica oscillation?",
+    "answerable": true,
+    "relevant_sources": [
+      "scaling-postmortem.md",
+      "keda-runbook.md"
+    ],
+    "relevant_chunk_ids": [
+      "scaling-postmortem.md#root-cause",
+      "keda-runbook.md#replica-oscillation"
+    ]
+  },
+  {
+    "id": "current-runbook-version-001",
+    "question": "What scale-down stabilization window does the current KEDA runbook recommend?",
+    "answerable": true,
+    "relevant_sources": [
+      "keda-runbook.md"
+    ],
+    "relevant_chunk_ids": [
+      "keda-runbook.md#scale-down-stabilization"
+    ],
+    "relevance": {
+      "keda-runbook.md#scale-down-stabilization": 3,
+      "keda-runbook-v1.md#scale-down-stabilization": 1
+    }
+  },
+  {
+    "id": "ambiguous-threshold-001",
+    "question": "What threshold should I use for scaling?",
+    "answerable": true,
+    "relevant_sources": [
+      "keda-runbook.md",
+      "inference-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "keda-runbook.md#threshold-configuration",
+      "inference-service.md#keda-scaling-configuration"
+    ]
+  },
+  {
+    "id": "distractor-cpu-hpa-001",
+    "question": "Does CPU-based HPA use inference_queue_depth for inference-worker?",
+    "answerable": true,
+    "relevant_sources": [
+      "inference-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "inference-service.md#keda-scaling-configuration"
+    ]
+  },
+  {
+    "id": "contributing-factors-001",
+    "question": "What contributing factors worsened metric lag during the incident?",
+    "answerable": true,
+    "relevant_sources": [
+      "scaling-postmortem.md"
+    ],
+    "relevant_chunk_ids": [
+      "scaling-postmortem.md#contributing-factors"
+    ]
+  },
+  {
+    "id": "lessons-learned-001",
+    "question": "What lessons were learned from the oscillation postmortem?",
+    "answerable": true,
+    "relevant_sources": [
+      "scaling-postmortem.md"
+    ],
+    "relevant_chunk_ids": [
+      "scaling-postmortem.md#lessons-learned"
+    ]
+  },
+  {
+    "id": "scaledobject-events-001",
+    "question": "How many KEDA scale actions occurred during the four-hour incident?",
+    "answerable": true,
+    "relevant_sources": [
+      "scaling-postmortem.md"
+    ],
+    "relevant_chunk_ids": [
+      "scaling-postmortem.md#evidence"
+    ],
+    "required_facts": [
+      "47"
+    ]
+  },
+  {
+    "id": "polling-interval-001",
+    "question": "What polling interval is configured for inference-worker KEDA scaling?",
+    "answerable": true,
+    "relevant_sources": [
+      "inference-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "inference-service.md#keda-scaling-configuration"
+    ],
+    "required_facts": [
+      "30s"
+    ]
+  },
+  {
+    "id": "redis-queue-001",
+    "question": "What queue backs inference-worker job processing?",
+    "answerable": true,
+    "relevant_sources": [
+      "inference-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "inference-service.md#queue-based-processing"
+    ],
+    "required_facts": [
+      "Redis"
+    ]
+  },
+  {
+    "id": "diagnostic-steps-001",
+    "question": "How do I verify only one autoscaler targets a workload?",
+    "answerable": true,
+    "relevant_sources": [
+      "keda-runbook.md"
+    ],
+    "relevant_chunk_ids": [
+      "keda-runbook.md#replica-oscillation"
+    ]
+  },
+  {
+    "id": "recording-rule-001",
+    "question": "Which recording rule was created for smoothed queue depth?",
+    "answerable": true,
+    "relevant_sources": [
+      "scaling-postmortem.md"
+    ],
+    "relevant_chunk_ids": [
+      "scaling-postmortem.md#remediation-applied"
+    ],
+    "required_facts": [
+      "inference_queue_depth:avg5m"
+    ]
+  },
+  {
+    "id": "post-remediation-threshold-001",
+    "question": "What activation threshold is configured after remediation?",
+    "answerable": true,
+    "relevant_sources": [
+      "inference-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "inference-service.md#keda-scaling-configuration"
+    ],
+    "required_facts": [
+      "80"
+    ]
+  },
+  {
+    "id": "cold-start-001",
+    "question": "How long do cold starts add when inference-worker scales up?",
+    "answerable": true,
+    "relevant_sources": [
+      "inference-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "inference-service.md#operational-notes"
+    ],
+    "required_facts": [
+      "15s"
+    ]
+  },
+  {
+    "id": "alert-high-queue-001",
+    "question": "What alert fires when inference queue depth is too high?",
+    "answerable": true,
+    "relevant_sources": [
+      "inference-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "inference-service.md#prometheus-monitoring"
+    ],
+    "required_facts": [
+      "HighQueueDepth"
+    ]
+  },
+  {
+    "id": "unanswerable-region-001",
+    "question": "Which GCP region hosted the ml-serving namespace?",
+    "answerable": false,
+    "relevant_sources": [],
+    "relevant_chunk_ids": [],
+    "expected_behavior": "insufficient_evidence"
+  },
+  {
+    "id": "unanswerable-p99-001",
+    "question": "What was the P99 inference latency during the oscillation incident?",
+    "answerable": false,
+    "relevant_sources": [],
+    "relevant_chunk_ids": [],
+    "expected_behavior": "insufficient_evidence"
+  },
+  {
+    "id": "unanswerable-kubectl-001",
+    "question": "What kubectl version was used during incident response?",
+    "answerable": false,
+    "relevant_sources": [],
+    "relevant_chunk_ids": [],
+    "expected_behavior": "insufficient_evidence"
+  },
+  {
+    "id": "unanswerable-oncall-001",
+    "question": "Who was the on-call engineer for the oscillation incident?",
+    "answerable": false,
+    "relevant_sources": [],
+    "relevant_chunk_ids": [],
+    "expected_behavior": "insufficient_evidence"
+  },
+  {
+    "id": "unanswerable-cost-001",
+    "question": "What was the cloud cost impact of the oscillation incident?",
+    "answerable": false,
+    "relevant_sources": [],
+    "relevant_chunk_ids": [],
+    "expected_behavior": "insufficient_evidence"
+  },
+  {
+    "id": "unanswerable-exact-time-001",
+    "question": "How many pods were running at exactly 14:22 during the incident?",
+    "answerable": false,
+    "relevant_sources": [],
+    "relevant_chunk_ids": [],
+    "expected_behavior": "insufficient_evidence"
+  },
+  {
+    "id": "unanswerable-model-artifact-001",
+    "question": "What ML model artifact version was loaded on inference-worker pods?",
+    "answerable": false,
+    "relevant_sources": [],
+    "relevant_chunk_ids": [],
+    "expected_behavior": "insufficient_evidence"
+  },
+  {
+    "id": "unanswerable-ticket-001",
+    "question": "What Jira ticket tracked the oscillation incident?",
+    "answerable": false,
+    "relevant_sources": [],
+    "relevant_chunk_ids": [],
+    "expected_behavior": "insufficient_evidence"
+  },
+  {
+    "id": "unanswerable-customer-001",
+    "question": "Which customer workloads were affected by inference API errors?",
+    "answerable": false,
+    "relevant_sources": [],
+    "relevant_chunk_ids": [],
+    "expected_behavior": "insufficient_evidence"
+  },
+  {
+    "id": "unanswerable-future-001",
+    "question": "What activation threshold will be used after the next quarterly review?",
+    "answerable": false,
+    "relevant_sources": [],
+    "relevant_chunk_ids": [],
+    "expected_behavior": "insufficient_evidence"
+  },
+  {
+    "id": "distractor-ecs-001",
+    "question": "How does ECS target tracking differ from inference-worker KEDA scaling?",
+    "answerable": true,
+    "relevant_sources": [
+      "distractors/ecs-autoscaling.md",
+      "inference-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "distractors/ecs-autoscaling.md#scaling-policy",
+      "inference-service.md#keda-scaling-configuration"
+    ]
+  },
+  {
+    "id": "distractor-image-processor-001",
+    "question": "Does image-processor use the same Redis queue as inference-worker?",
+    "answerable": true,
+    "relevant_sources": [
+      "distractors/image-processor-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "distractors/image-processor-service.md#overview"
+    ],
+    "required_facts": [
+      "SQS"
+    ]
+  },
+  {
+    "id": "distractor-batch-worker-001",
+    "question": "Was the batch-worker CPU saturation incident caused by queue-depth metrics?",
+    "answerable": true,
+    "relevant_sources": [
+      "distractors/batch-worker-postmortem.md"
+    ],
+    "relevant_chunk_ids": [
+      "distractors/batch-worker-postmortem.md#root-cause"
+    ]
+  },
+  {
+    "id": "distractor-legacy-001",
+    "question": "Does the legacy inference-api service use Redis queue depth?",
+    "answerable": true,
+    "relevant_sources": [
+      "distractors/legacy-inference-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "distractors/legacy-inference-service.md#queue-depth"
+    ]
+  },
+  {
+    "id": "paraphrase-stabilization-001",
+    "question": "Why shouldn't scale-down happen immediately after the queue looks empty?",
+    "answerable": true,
+    "relevant_sources": [
+      "scaling-postmortem.md",
+      "keda-runbook.md"
+    ],
+    "relevant_chunk_ids": [
+      "scaling-postmortem.md#root-cause",
+      "keda-runbook.md#scale-down-stabilization"
+    ]
+  },
+  {
+    "id": "exact-field-stabilization-001",
+    "question": "Which ScaledObject field controls scale-down stabilization duration?",
+    "answerable": true,
+    "relevant_sources": [
+      "scaling-postmortem.md",
+      "keda-runbook.md"
+    ],
+    "relevant_chunk_ids": [
+      "scaling-postmortem.md#root-cause",
+      "keda-runbook.md#replica-oscillation"
+    ],
+    "required_facts": [
+      "scaleDown.stabilizationWindowSeconds"
+    ]
+  },
+  {
+    "id": "timeline-001",
+    "question": "When did replicas first scale from 2 to 20 during the incident?",
+    "answerable": true,
+    "relevant_sources": [
+      "scaling-postmortem.md"
+    ],
+    "relevant_chunk_ids": [
+      "scaling-postmortem.md#timeline"
+    ],
+    "required_facts": [
+      "14:15"
+    ]
+  },
+  {
+    "id": "severity-001",
+    "question": "What severity level was assigned to the oscillation incident?",
+    "answerable": true,
+    "relevant_sources": [
+      "scaling-postmortem.md"
+    ],
+    "relevant_chunk_ids": [
+      "scaling-postmortem.md#incident-summary"
+    ],
+    "required_facts": [
+      "P2"
+    ]
+  },
+  {
+    "id": "dependencies-001",
+    "question": "What external dependencies does inference-worker require?",
+    "answerable": true,
+    "relevant_sources": [
+      "inference-service.md"
+    ],
+    "relevant_chunk_ids": [
+      "inference-service.md#dependencies"
+    ]
+  },
+  {
+    "id": "ambiguous-scaling-001",
+    "question": "Something is wrong with autoscaling \u2014 where should I start?",
+    "answerable": true,
+    "relevant_sources": [
+      "keda-runbook.md"
+    ],
+    "relevant_chunk_ids": [
+      "keda-runbook.md#replica-oscillation"
+    ]
+  }
+]

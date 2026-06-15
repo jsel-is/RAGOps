@@ -1,0 +1,91 @@
+{
+    "query": "What happens when multiple autoscalers control one workload?",
+    "results": [
+        {
+            "label": "S1",
+            "source": "keda-runbook.md",
+            "chunk_number": 12,
+            "score": 0.5338541,
+            "text": "## Multiple Autoscalers\n\nNever run HPA and KEDA ScaledObject on the same Deployment. KEDA can manage HPA internally via `scaleTargetRef`, but an external HPA creates race conditions.",
+            "metadata": {
+                "source": "keda-runbook.md",
+                "document_type": "runbook",
+                "service": "keda-scaler",
+                "environment": null,
+                "component": null,
+                "version": "2.0",
+                "status": "current",
+                "timestamp": null
+            }
+        },
+        {
+            "label": "S2",
+            "source": "distractors/cpu-hpa-runbook.md",
+            "chunk_number": 2,
+            "score": 0.48534292,
+            "text": "## Overview\n\nHorizontal Pod Autoscaler on CPU utilization for generic workloads.",
+            "metadata": {
+                "source": "distractors/cpu-hpa-runbook.md",
+                "document_type": "runbook",
+                "service": null,
+                "environment": null,
+                "component": null,
+                "version": null,
+                "status": null,
+                "timestamp": null
+            }
+        },
+        {
+            "label": "S3",
+            "source": "keda-runbook.md",
+            "chunk_number": 2,
+            "score": 0.48473355,
+            "text": "## Overview\n\nThis runbook covers common KEDA (Kubernetes Event-driven Autoscaling) issues in production inference workloads.",
+            "metadata": {
+                "source": "keda-runbook.md",
+                "document_type": "runbook",
+                "service": "keda-scaler",
+                "environment": null,
+                "component": null,
+                "version": "2.0",
+                "status": "current",
+                "timestamp": null
+            }
+        },
+        {
+            "label": "S4",
+            "source": "distractors/ecs-autoscaling.md",
+            "chunk_number": 2,
+            "score": 0.46260738,
+            "text": "## Overview\n\nAmazon ECS autoscaling uses target tracking on CPU for inference tasks.",
+            "metadata": {
+                "source": "distractors/ecs-autoscaling.md",
+                "document_type": "runbook",
+                "service": null,
+                "environment": null,
+                "component": null,
+                "version": null,
+                "status": null,
+                "timestamp": null
+            }
+        },
+        {
+            "label": "S5",
+            "source": "distractors/gke-node-autoscaling.md",
+            "chunk_number": 2,
+            "score": 0.43440366,
+            "text": "## What Happened\n\nGKE cluster autoscaler added nodes while application replicas oscillated between 2 and 20.",
+            "metadata": {
+                "source": "distractors/gke-node-autoscaling.md",
+                "document_type": "runbook",
+                "service": null,
+                "environment": null,
+                "component": null,
+                "version": null,
+                "status": null,
+                "timestamp": null
+            }
+        }
+    ],
+    "retrieval_count": 5
+}

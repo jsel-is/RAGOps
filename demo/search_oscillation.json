@@ -1,0 +1,91 @@
+{
+    "query": "Why is the deployment oscillating between 2 and 20 replicas?",
+    "results": [
+        {
+            "label": "S1",
+            "source": "distractors/k8s-deployment-guide.md",
+            "chunk_number": 2,
+            "score": 0.6138104,
+            "text": "## Replica Count\n\nSet `spec.replicas` in Deployment manifests. Autoscalers override static replica counts.",
+            "metadata": {
+                "source": "distractors/k8s-deployment-guide.md",
+                "document_type": "runbook",
+                "service": null,
+                "environment": null,
+                "component": null,
+                "version": null,
+                "status": null,
+                "timestamp": null
+            }
+        },
+        {
+            "label": "S2",
+            "source": "keda-runbook.md",
+            "chunk_number": 4,
+            "score": 0.5863167,
+            "text": "### Symptoms\n\n- Deployment replicas oscillate between minimum and maximum values (e.g., 2 and 20)\n- HPA or ScaledObject events show frequent scale-up and scale-down cycles\n- Queue depth or custom metrics spike briefly then return to baseline",
+            "metadata": {
+                "source": "keda-runbook.md",
+                "document_type": "runbook",
+                "service": "keda-scaler",
+                "environment": null,
+                "component": null,
+                "version": "2.0",
+                "status": "current",
+                "timestamp": null
+            }
+        },
+        {
+            "label": "S3",
+            "source": "inference-service.md",
+            "chunk_number": 8,
+            "score": 0.5672882,
+            "text": "## Deployment Manifest\n\nMinimum replica count is enforced in the Deployment spec:\n\n```yaml\nspec:\n  replicas: 2  # minimum; KEDA manages scaling above this\n```",
+            "metadata": {
+                "source": "inference-service.md",
+                "document_type": "runbook",
+                "service": "inference-worker",
+                "environment": null,
+                "component": null,
+                "version": null,
+                "status": null,
+                "timestamp": null
+            }
+        },
+        {
+            "label": "S4",
+            "source": "distractors/gke-node-autoscaling.md",
+            "chunk_number": 2,
+            "score": 0.53365195,
+            "text": "## What Happened\n\nGKE cluster autoscaler added nodes while application replicas oscillated between 2 and 20.",
+            "metadata": {
+                "source": "distractors/gke-node-autoscaling.md",
+                "document_type": "runbook",
+                "service": null,
+                "environment": null,
+                "component": null,
+                "version": null,
+                "status": null,
+                "timestamp": null
+            }
+        },
+        {
+            "label": "S5",
+            "source": "keda-runbook-v1.md",
+            "chunk_number": 4,
+            "score": 0.4990934,
+            "text": "## Replica Oscillation\n\nIf replicas oscillate, reduce polling interval and lower activation threshold aggressively.",
+            "metadata": {
+                "source": "keda-runbook-v1.md",
+                "document_type": "runbook",
+                "service": "keda-scaler",
+                "environment": null,
+                "component": null,
+                "version": "1.0",
+                "status": "deprecated",
+                "timestamp": null
+            }
+        }
+    ],
+    "retrieval_count": 5
+}

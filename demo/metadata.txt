@@ -1,0 +1,6 @@
+RAGOps demo run
+Date: 2026-06-15T11:19:49Z
+API_URL: http://localhost:8000
+OLLAMA_MODEL: qwen3:4b
+EMBEDDING_MODEL: sentence-transformers/all-MiniLM-L6-v2
+QDRANT_URL: http://localhost:6333

@@ -1,0 +1,91 @@
+{
+    "query": "What is the minimum replica count for inference-worker?",
+    "results": [
+        {
+            "label": "S1",
+            "source": "scaling-postmortem.md",
+            "chunk_number": 1,
+            "score": 0.5424111,
+            "text": "# Postmortem: Inference Worker Replica Oscillation",
+            "metadata": {
+                "source": "scaling-postmortem.md",
+                "document_type": "postmortem",
+                "service": null,
+                "environment": null,
+                "component": null,
+                "version": null,
+                "status": null,
+                "timestamp": null
+            }
+        },
+        {
+            "label": "S2",
+            "source": "inference-service.md",
+            "chunk_number": 1,
+            "score": 0.5230751,
+            "text": "# Inference Worker Service Documentation",
+            "metadata": {
+                "source": "inference-service.md",
+                "document_type": "runbook",
+                "service": "inference-worker",
+                "environment": null,
+                "component": null,
+                "version": null,
+                "status": null,
+                "timestamp": null
+            }
+        },
+        {
+            "label": "S3",
+            "source": "inference-service.md",
+            "chunk_number": 4,
+            "score": 0.51601195,
+            "text": "## Components\n\n| Component | Description |\n|-----------|-------------|\n| inference-worker | Deployment processing queue jobs |\n| inference-queue | Redis list holding pending inference requests |\n| model-server | Sidecar serving the ML model |\n| keda-scaler | KEDA ScaledObject managing replica count |",
+            "metadata": {
+                "source": "inference-service.md",
+                "document_type": "runbook",
+                "service": "inference-worker",
+                "environment": null,
+                "component": null,
+                "version": null,
+                "status": null,
+                "timestamp": null
+            }
+        },
+        {
+            "label": "S4",
+            "source": "distractors/k8s-deployment-guide.md",
+            "chunk_number": 2,
+            "score": 0.512105,
+            "text": "## Replica Count\n\nSet `spec.replicas` in Deployment manifests. Autoscalers override static replica counts.",
+            "metadata": {
+                "source": "distractors/k8s-deployment-guide.md",
+                "document_type": "runbook",
+                "service": null,
+                "environment": null,
+                "component": null,
+                "version": null,
+                "status": null,
+                "timestamp": null
+            }
+        },
+        {
+            "label": "S5",
+            "source": "distractors/legacy-inference-service.md",
+            "chunk_number": 2,
+            "score": 0.5026514,
+            "text": "## Overview\n\nLegacy inference-api service replaced by inference-worker. Used HTTP autoscaling hooks.",
+            "metadata": {
+                "source": "distractors/legacy-inference-service.md",
+                "document_type": "runbook",
+                "service": "inference-worker",
+                "environment": null,
+                "component": null,
+                "version": null,
+                "status": null,
+                "timestamp": null
+            }
+        }
+    ],
+    "retrieval_count": 5
+}

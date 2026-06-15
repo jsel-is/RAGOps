@@ -1,0 +1,55 @@
+{
+    "answer": "Summary\nThe retrieved sources describe oscillation symptoms but do not explicitly name a specific previous incident that had similar oscillation symptoms.\n\nEvidence\n- [S1] describes symptoms of replica oscillation (deployment replicas oscillate between minimum and maximum values, HPA or ScaledObject events show frequent scale-up and scale-down cycles, queue depth or custom metrics spike briefly then return to baseline)\n- [S3] indicates lessons learned from a scaling incident that relate to oscillation, including the need to smooth bursty custom metrics, account for metric collection delay plus processing latency, and monitor ScaledObject events as an early warning for oscillation\n\nLikely causes\nThe retrieved sources do not specify what caused the previous incident.\n\nRecommended next checks\nCheck if the scaling postmortem document ([S3]) references a specific incident name that might have been the cause of the oscillation symptoms described.\n\nUncertainty\nThe retrieved sources do not explicitly name a specific previous incident that had oscillation symptoms. The sources describe symptoms and lessons learned but do not provide the name of a specific incident.",
+    "sources": [
+        {
+            "label": "S1",
+            "source": "keda-runbook.md",
+            "chunk_number": 4,
+            "score": 0.37960994,
+            "metadata": {
+                "source": "keda-runbook.md",
+                "document_type": "runbook",
+                "service": "keda-scaler",
+                "environment": null,
+                "component": null,
+                "version": "2.0",
+                "status": "current",
+                "timestamp": null
+            }
+        },
+        {
+            "label": "S2",
+            "source": "keda-runbook.md",
+            "chunk_number": 3,
+            "score": 0.33088064,
+            "metadata": {
+                "source": "keda-runbook.md",
+                "document_type": "runbook",
+                "service": "keda-scaler",
+                "environment": null,
+                "component": null,
+                "version": "2.0",
+                "status": "current",
+                "timestamp": null
+            }
+        },
+        {
+            "label": "S3",
+            "source": "scaling-postmortem.md",
+            "chunk_number": 8,
+            "score": 0.30600065,
+            "metadata": {
+                "source": "scaling-postmortem.md",
+                "document_type": "postmortem",
+                "service": null,
+                "environment": null,
+                "component": null,
+                "version": null,
+                "status": null,
+                "timestamp": null
+            }
+        }
+    ],
+    "retrieval_count": 3,
+    "insufficient_evidence": false
+}

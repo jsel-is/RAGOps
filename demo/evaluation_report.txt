@@ -1,0 +1,1009 @@
+RAGOps Retrieval Evaluation (k=5)
+============================================================
+Question ID: oscillation-root-cause-001
+Question: Why did the inference worker oscillate between 2 and 20 replicas?
+Answerable: yes
+Expected sources:
+- scaling-postmortem.md
+- keda-runbook.md
+Expected chunks:
+- scaling-postmortem.md#root-cause
+- keda-runbook.md#replica-oscillation
+Retrieved:
+1. scaling-postmortem.md#what-happened score=0.64 relevant=no
+2. scaling-postmortem.md#postmortem-inference-worker-replica-oscillation score=0.53 relevant=no
+3. inference-service.md#inference-worker-service-documentation score=0.46 relevant=no
+4. inference-service.md#deployment-manifest score=0.46 relevant=no
+5. distractors/legacy-inference-service.md#keda-scaling score=0.47 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: incident-remediation-001
+Question: What remediation was applied for the scaling incident?
+Answerable: yes
+Expected sources:
+- scaling-postmortem.md
+Expected chunks:
+- scaling-postmortem.md#remediation-applied
+Retrieved:
+1. scaling-postmortem.md#evidence score=0.50 relevant=no
+2. scaling-postmortem.md#remediation-applied score=0.40 relevant=yes
+3. distractors/batch-worker-postmortem.md#remediation score=0.42 relevant=no
+4. distractors/gke-node-autoscaling.md#remediation score=0.39 relevant=no
+5. distractors/ecs-autoscaling.md#scaling-policy score=0.37 relevant=no
+First relevant rank: 2
+Hit@1: no
+Hit@5: yes
+Reciprocal rank: 0.500
+Precision@5: 0.200
+
+Question ID: keda-oscillation-runbook-001
+Question: Which runbook should I follow for KEDA replica oscillation?
+Answerable: yes
+Expected sources:
+- keda-runbook.md
+Expected chunks:
+- keda-runbook.md#replica-oscillation
+Retrieved:
+1. keda-runbook.md#replica-oscillation score=0.82 relevant=yes
+2. keda-runbook-v1.md#replica-oscillation score=0.76 relevant=no
+3. keda-runbook.md#keda-autoscaling-runbook score=0.60 relevant=no
+4. keda-runbook-v1.md#keda-autoscaling-runbook-v10-deprecated score=0.57 relevant=no
+5. distractors/cpu-hpa-runbook.md#replica-oscillation score=0.56 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.200
+
+Question ID: min-replicas-001
+Question: What is the minimum replica count for inference-worker?
+Answerable: yes
+Expected sources:
+- inference-service.md
+Expected chunks:
+- inference-service.md#keda-scaling-configuration
+Retrieved:
+1. inference-service.md#deployment-manifest score=0.58 relevant=no
+2. inference-service.md#components score=0.56 relevant=no
+3. scaling-postmortem.md#what-happened score=0.52 relevant=no
+4. distractors/legacy-inference-service.md#keda-scaling score=0.52 relevant=no
+5. scaling-postmortem.md#postmortem-inference-worker-replica-oscillation score=0.45 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: scaling-mechanism-001
+Question: How is inference-worker scaled?
+Answerable: yes
+Expected sources:
+- inference-service.md
+Expected chunks:
+- inference-service.md#keda-scaling-configuration
+Retrieved:
+1. inference-service.md#inference-worker-service-documentation score=0.53 relevant=no
+2. distractors/legacy-inference-service.md#overview score=0.59 relevant=no
+3. inference-service.md#overview score=0.59 relevant=no
+4. scaling-postmortem.md#what-happened score=0.56 relevant=no
+5. scaling-postmortem.md#postmortem-inference-worker-replica-oscillation score=0.43 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: multiple-autoscalers-001
+Question: What happens when multiple autoscalers control one workload?
+Answerable: yes
+Expected sources:
+- keda-runbook.md
+Expected chunks:
+- keda-runbook.md#multiple-autoscalers
+Retrieved:
+1. keda-runbook.md#multiple-autoscalers score=0.52 relevant=yes
+2. distractors/ecs-autoscaling.md#scaling-policy score=0.49 relevant=no
+3. distractors/gke-node-autoscaling.md#what-happened score=0.44 relevant=no
+4. distractors/ecs-autoscaling.md#overview score=0.46 relevant=no
+5. distractors/cpu-hpa-runbook.md#overview score=0.45 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.200
+
+Question ID: prometheus-metrics-001
+Question: What Prometheus metrics should I monitor for inference-worker?
+Answerable: yes
+Expected sources:
+- inference-service.md
+Expected chunks:
+- inference-service.md#prometheus-monitoring
+Retrieved:
+1. inference-service.md#prometheus-monitoring score=0.69 relevant=yes
+2. inference-service.md#architecture score=0.68 relevant=no
+3. distractors/prometheus-basics.md#overview score=0.59 relevant=no
+4. distractors/prometheus-basics.md#scrape-intervals score=0.58 relevant=no
+5. scaling-postmortem.md#contributing-factors score=0.54 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.200
+
+Question ID: stabilization-importance-001
+Question: Why is scale-down stabilization important for KEDA?
+Answerable: yes
+Expected sources:
+- keda-runbook.md
+Expected chunks:
+- keda-runbook.md#scale-down-stabilization
+Retrieved:
+1. keda-runbook.md#scale-down-stabilization score=0.71 relevant=yes
+2. keda-runbook-v1.md#scale-down-stabilization score=0.70 relevant=no
+3. keda-runbook.md#threshold-configuration score=0.64 relevant=no
+4. scaling-postmortem.md#lessons-learned score=0.60 relevant=no
+5. keda-runbook-v1.md#threshold-configuration score=0.54 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.200
+
+Question ID: activation-threshold-before-001
+Question: What was the activation threshold before remediation?
+Answerable: yes
+Expected sources:
+- scaling-postmortem.md
+Expected chunks:
+- scaling-postmortem.md#root-cause
+Retrieved:
+1. distractors/batch-worker-postmortem.md#remediation score=0.47 relevant=no
+2. scaling-postmortem.md#remediation-applied score=0.43 relevant=no
+3. distractors/gke-node-autoscaling.md#remediation score=0.36 relevant=no
+4. keda-runbook-v1.md#threshold-configuration score=0.36 relevant=no
+5. keda-runbook.md#threshold-configuration score=0.36 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: normal-queue-depth-001
+Question: What queue depth is normal for inference-worker?
+Answerable: yes
+Expected sources:
+- inference-service.md
+Expected chunks:
+- inference-service.md#queue-based-processing
+Retrieved:
+1. distractors/image-processor-service.md#queue-depth score=0.68 relevant=no
+2. inference-service.md#queue-based-processing score=0.67 relevant=yes
+3. distractors/legacy-inference-service.md#queue-depth score=0.63 relevant=no
+4. inference-service.md#overview score=0.62 relevant=no
+5. distractors/training-worker-service.md#queue-depth score=0.54 relevant=no
+First relevant rank: 2
+Hit@1: no
+Hit@5: yes
+Reciprocal rank: 0.500
+Precision@5: 0.200
+
+Question ID: delayed-metrics-001
+Question: How do delayed Prometheus metrics affect KEDA scaling?
+Answerable: yes
+Expected sources:
+- keda-runbook.md
+Expected chunks:
+- keda-runbook.md#unstable-metrics
+Retrieved:
+1. keda-runbook.md#unstable-metrics score=0.75 relevant=yes
+2. keda-runbook.md#root-causes score=0.69 relevant=no
+3. inference-service.md#keda-scaling-configuration score=0.65 relevant=no
+4. scaling-postmortem.md#lessons-learned score=0.60 relevant=no
+5. distractors/legacy-inference-service.md#keda-scaling score=0.54 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.200
+
+Question ID: oscillation-evidence-001
+Question: What evidence supports the root cause of the oscillation incident?
+Answerable: yes
+Expected sources:
+- scaling-postmortem.md
+Expected chunks:
+- scaling-postmortem.md#evidence
+- scaling-postmortem.md#root-cause
+Retrieved:
+1. scaling-postmortem.md#root-cause score=0.38 relevant=yes
+2. keda-runbook.md#replica-oscillation score=0.40 relevant=no
+3. keda-runbook-v1.md#replica-oscillation score=0.32 relevant=no
+4. distractors/cpu-hpa-runbook.md#replica-oscillation score=0.31 relevant=no
+5. scaling-postmortem.md#postmortem-inference-worker-replica-oscillation score=0.31 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.200
+
+Question ID: max-replicas-001
+Question: What is the maximum replica count for inference-worker?
+Answerable: yes
+Expected sources:
+- inference-service.md
+Expected chunks:
+- inference-service.md#keda-scaling-configuration
+Retrieved:
+1. scaling-postmortem.md#what-happened score=0.54 relevant=no
+2. inference-service.md#deployment-manifest score=0.56 relevant=no
+3. inference-service.md#components score=0.55 relevant=no
+4. scaling-postmortem.md#postmortem-inference-worker-replica-oscillation score=0.45 relevant=no
+5. distractors/legacy-inference-service.md#keda-scaling score=0.51 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: resource-requests-001
+Question: Why are missing resource requests a scaling concern?
+Answerable: yes
+Expected sources:
+- keda-runbook.md
+Expected chunks:
+- keda-runbook.md#missing-resource-requests
+Retrieved:
+1. distractors/k8s-deployment-guide.md#resource-requests score=0.43 relevant=no
+2. distractors/legacy-inference-service.md#keda-scaling score=0.46 relevant=no
+3. keda-runbook.md#missing-resource-requests score=0.39 relevant=yes
+4. distractors/ecs-autoscaling.md#scaling-policy score=0.42 relevant=no
+5. distractors/image-processor-service.md#keda-scaling score=0.40 relevant=no
+First relevant rank: 3
+Hit@1: no
+Hit@5: yes
+Reciprocal rank: 0.333
+Precision@5: 0.200
+
+Question ID: similar-incident-001
+Question: What previous incident had similar oscillation symptoms?
+Answerable: yes
+Expected sources:
+- scaling-postmortem.md
+Expected chunks:
+- scaling-postmortem.md#what-happened
+Retrieved:
+1. keda-runbook.md#symptoms score=0.35 relevant=no
+2. scaling-postmortem.md#root-cause score=0.34 relevant=no
+3. scaling-postmortem.md#lessons-learned score=0.33 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: high-queue-runbook-001
+Question: Which runbook covers high queue depth remediation?
+Answerable: yes
+Expected sources:
+- keda-runbook.md
+- inference-service.md
+Expected chunks:
+- keda-runbook.md#replica-oscillation
+- inference-service.md#queue-based-processing
+Retrieved:
+1. distractors/legacy-inference-service.md#queue-depth score=0.53 relevant=no
+2. distractors/image-processor-service.md#queue-depth score=0.52 relevant=no
+3. scaling-postmortem.md#remediation-applied score=0.47 relevant=no
+4. distractors/cpu-hpa-runbook.md#threshold-configuration score=0.50 relevant=no
+5. distractors/redis-queue-monitoring.md#redis-queue-monitoring score=0.47 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: paraphrase-oscillation-001
+Question: The inference-worker keeps bouncing between min and max replicas — what runbook applies?
+Answerable: yes
+Expected sources:
+- keda-runbook.md
+Expected chunks:
+- keda-runbook.md#replica-oscillation
+Retrieved:
+1. scaling-postmortem.md#what-happened score=0.63 relevant=no
+2. inference-service.md#keda-scaling-configuration score=0.53 relevant=no
+3. inference-service.md#overview score=0.53 relevant=no
+4. distractors/legacy-inference-service.md#keda-scaling score=0.52 relevant=no
+5. scaling-postmortem.md#postmortem-inference-worker-replica-oscillation score=0.47 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: exact-k8s-id-001
+Question: Which namespace hosted the oscillating inference-worker Deployment?
+Answerable: yes
+Expected sources:
+- scaling-postmortem.md
+Expected chunks:
+- scaling-postmortem.md#what-happened
+Retrieved:
+1. scaling-postmortem.md#what-happened score=0.58 relevant=yes
+2. inference-service.md#inference-worker-service-documentation score=0.52 relevant=no
+3. distractors/legacy-inference-service.md#overview score=0.53 relevant=no
+4. inference-service.md#overview score=0.51 relevant=no
+5. scaling-postmortem.md#postmortem-inference-worker-replica-oscillation score=0.38 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.200
+
+Question ID: exact-metric-name-001
+Question: Which Prometheus metric triggers KEDA scaling for inference-worker?
+Answerable: yes
+Expected sources:
+- inference-service.md
+Expected chunks:
+- inference-service.md#keda-scaling-configuration
+Retrieved:
+1. inference-service.md#keda-scaling-configuration score=0.75 relevant=yes
+2. keda-runbook.md#root-causes score=0.67 relevant=no
+3. distractors/legacy-inference-service.md#keda-scaling score=0.64 relevant=no
+4. keda-runbook.md#unstable-metrics score=0.67 relevant=no
+5. keda-runbook-v1.md#overview score=0.64 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.200
+
+Question ID: two-source-root-cause-001
+Question: What configuration issues combined to cause replica oscillation?
+Answerable: yes
+Expected sources:
+- scaling-postmortem.md
+- keda-runbook.md
+Expected chunks:
+- scaling-postmortem.md#root-cause
+- keda-runbook.md#replica-oscillation
+Retrieved:
+1. keda-runbook.md#replica-oscillation score=0.61 relevant=yes
+2. keda-runbook-v1.md#replica-oscillation score=0.51 relevant=no
+3. distractors/cpu-hpa-runbook.md#replica-oscillation score=0.48 relevant=no
+4. scaling-postmortem.md#root-cause score=0.43 relevant=yes
+5. scaling-postmortem.md#postmortem-inference-worker-replica-oscillation score=0.38 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.400
+
+Question ID: current-runbook-version-001
+Question: What scale-down stabilization window does the current KEDA runbook recommend?
+Answerable: yes
+Expected sources:
+- keda-runbook.md
+Expected chunks:
+- keda-runbook.md#scale-down-stabilization
+Retrieved:
+1. keda-runbook.md#scale-down-stabilization score=0.80 relevant=yes
+2. keda-runbook-v1.md#scale-down-stabilization score=0.80 relevant=no
+3. keda-runbook.md#threshold-configuration score=0.70 relevant=no
+4. keda-runbook-v1.md#threshold-configuration score=0.67 relevant=no
+5. scaling-postmortem.md#lessons-learned score=0.58 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.200
+
+Question ID: ambiguous-threshold-001
+Question: What threshold should I use for scaling?
+Answerable: yes
+Expected sources:
+- keda-runbook.md
+- inference-service.md
+Expected chunks:
+- keda-runbook.md#threshold-configuration
+- inference-service.md#keda-scaling-configuration
+Retrieved:
+1. keda-runbook.md#threshold-configuration score=0.53 relevant=yes
+2. distractors/ecs-autoscaling.md#scaling-policy score=0.44 relevant=no
+3. scaling-postmortem.md#lessons-learned score=0.45 relevant=no
+4. distractors/training-worker-service.md#scaling score=0.39 relevant=no
+5. keda-runbook-v1.md#threshold-configuration score=0.38 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.200
+
+Question ID: distractor-cpu-hpa-001
+Question: Does CPU-based HPA use inference_queue_depth for inference-worker?
+Answerable: yes
+Expected sources:
+- inference-service.md
+Expected chunks:
+- inference-service.md#keda-scaling-configuration
+Retrieved:
+1. inference-service.md#overview score=0.60 relevant=no
+2. distractors/cpu-hpa-runbook.md#threshold-configuration score=0.60 relevant=no
+3. inference-service.md#queue-based-processing score=0.55 relevant=no
+4. distractors/batch-worker-postmortem.md#root-cause score=0.59 relevant=no
+5. distractors/image-processor-service.md#queue-depth score=0.53 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: contributing-factors-001
+Question: What contributing factors worsened metric lag during the incident?
+Answerable: yes
+Expected sources:
+- scaling-postmortem.md
+Expected chunks:
+- scaling-postmortem.md#contributing-factors
+Retrieved:
+1. scaling-postmortem.md#contributing-factors score=0.45 relevant=yes
+2. scaling-postmortem.md#root-cause score=0.45 relevant=no
+3. keda-runbook.md#root-causes score=0.37 relevant=no
+4. distractors/batch-worker-postmortem.md#root-cause score=0.34 relevant=no
+5. distractors/ecs-autoscaling.md#scaling-policy score=0.33 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.200
+
+Question ID: lessons-learned-001
+Question: What lessons were learned from the oscillation postmortem?
+Answerable: yes
+Expected sources:
+- scaling-postmortem.md
+Expected chunks:
+- scaling-postmortem.md#lessons-learned
+Retrieved:
+1. scaling-postmortem.md#postmortem-inference-worker-replica-oscillation score=0.63 relevant=no
+2. scaling-postmortem.md#lessons-learned score=0.53 relevant=yes
+First relevant rank: 2
+Hit@1: no
+Hit@5: yes
+Reciprocal rank: 0.500
+Precision@5: 0.500
+
+Question ID: scaledobject-events-001
+Question: How many KEDA scale actions occurred during the four-hour incident?
+Answerable: yes
+Expected sources:
+- scaling-postmortem.md
+Expected chunks:
+- scaling-postmortem.md#evidence
+Retrieved:
+1. scaling-postmortem.md#evidence score=0.54 relevant=yes
+2. scaling-postmortem.md#timeline score=0.53 relevant=no
+3. keda-runbook.md#threshold-configuration score=0.52 relevant=no
+4. keda-runbook.md#symptoms score=0.48 relevant=no
+5. keda-runbook-v1.md#scale-down-stabilization score=0.46 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.200
+
+Question ID: polling-interval-001
+Question: What polling interval is configured for inference-worker KEDA scaling?
+Answerable: yes
+Expected sources:
+- inference-service.md
+Expected chunks:
+- inference-service.md#keda-scaling-configuration
+Retrieved:
+1. inference-service.md#keda-scaling-configuration score=0.71 relevant=yes
+2. distractors/legacy-inference-service.md#keda-scaling score=0.67 relevant=no
+3. keda-runbook.md#threshold-configuration score=0.65 relevant=no
+4. keda-runbook-v1.md#overview score=0.63 relevant=no
+5. keda-runbook.md#diagnostic-steps score=0.61 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.200
+
+Question ID: redis-queue-001
+Question: What queue backs inference-worker job processing?
+Answerable: yes
+Expected sources:
+- inference-service.md
+Expected chunks:
+- inference-service.md#queue-based-processing
+Retrieved:
+1. inference-service.md#overview score=0.69 relevant=no
+2. inference-service.md#queue-based-processing score=0.63 relevant=yes
+3. distractors/image-processor-service.md#queue-depth score=0.63 relevant=no
+4. distractors/training-worker-service.md#queue-depth score=0.62 relevant=no
+5. distractors/legacy-inference-service.md#queue-depth score=0.53 relevant=no
+First relevant rank: 2
+Hit@1: no
+Hit@5: yes
+Reciprocal rank: 0.500
+Precision@5: 0.200
+
+Question ID: diagnostic-steps-001
+Question: How do I verify only one autoscaler targets a workload?
+Answerable: yes
+Expected sources:
+- keda-runbook.md
+Expected chunks:
+- keda-runbook.md#replica-oscillation
+Retrieved:
+1. keda-runbook.md#diagnostic-steps score=0.46 relevant=no
+2. keda-runbook.md#multiple-autoscalers score=0.48 relevant=no
+3. distractors/ecs-autoscaling.md#overview score=0.48 relevant=no
+4. distractors/cpu-hpa-runbook.md#overview score=0.47 relevant=no
+5. distractors/gke-node-autoscaling.md#remediation score=0.45 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: recording-rule-001
+Question: Which recording rule was created for smoothed queue depth?
+Answerable: yes
+Expected sources:
+- scaling-postmortem.md
+Expected chunks:
+- scaling-postmortem.md#remediation-applied
+Retrieved:
+1. keda-runbook.md#example-5-minute-moving-average-recording-rule score=0.61 relevant=no
+2. scaling-postmortem.md#remediation-applied score=0.57 relevant=yes
+3. scaling-postmortem.md#contributing-factors score=0.51 relevant=no
+4. distractors/legacy-inference-service.md#queue-depth score=0.48 relevant=no
+5. distractors/image-processor-service.md#queue-depth score=0.44 relevant=no
+First relevant rank: 2
+Hit@1: no
+Hit@5: yes
+Reciprocal rank: 0.500
+Precision@5: 0.200
+
+Question ID: post-remediation-threshold-001
+Question: What activation threshold is configured after remediation?
+Answerable: yes
+Expected sources:
+- inference-service.md
+Expected chunks:
+- inference-service.md#keda-scaling-configuration
+Retrieved:
+1. keda-runbook-v1.md#threshold-configuration score=0.45 relevant=no
+2. scaling-postmortem.md#remediation-applied score=0.42 relevant=no
+3. distractors/batch-worker-postmortem.md#remediation score=0.43 relevant=no
+4. keda-runbook.md#threshold-configuration score=0.43 relevant=no
+5. keda-runbook.md#remediation score=0.38 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: cold-start-001
+Question: How long do cold starts add when inference-worker scales up?
+Answerable: yes
+Expected sources:
+- inference-service.md
+Expected chunks:
+- inference-service.md#operational-notes
+Retrieved:
+1. inference-service.md#operational-notes score=0.57 relevant=yes
+2. scaling-postmortem.md#what-happened score=0.47 relevant=no
+3. inference-service.md#queue-based-processing score=0.35 relevant=no
+4. distractors/legacy-inference-service.md#overview score=0.31 relevant=no
+5. distractors/training-worker-service.md#scaling score=0.30 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.200
+
+Question ID: alert-high-queue-001
+Question: What alert fires when inference queue depth is too high?
+Answerable: yes
+Expected sources:
+- inference-service.md
+Expected chunks:
+- inference-service.md#prometheus-monitoring
+Retrieved:
+1. distractors/legacy-inference-service.md#queue-depth score=0.63 relevant=no
+2. inference-service.md#queue-based-processing score=0.62 relevant=no
+3. distractors/image-processor-service.md#queue-depth score=0.57 relevant=no
+4. distractors/prometheus-basics.md#alerts score=0.59 relevant=no
+5. inference-service.md#keda-scaling-configuration score=0.54 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: unanswerable-region-001
+Question: Which GCP region hosted the ml-serving namespace?
+Answerable: no
+Retrieved:
+1. scaling-postmortem.md#what-happened score=0.32 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: unanswerable-p99-001
+Question: What was the P99 inference latency during the oscillation incident?
+Answerable: no
+Retrieved:
+1. scaling-postmortem.md#root-cause score=0.39 relevant=no
+2. scaling-postmortem.md#postmortem-inference-worker-replica-oscillation score=0.35 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: unanswerable-kubectl-001
+Question: What kubectl version was used during incident response?
+Answerable: no
+Retrieved:
+1. distractors/k8s-deployment-guide.md#generic-kubernetes-deployment-guide score=0.54 relevant=no
+2. distractors/prometheus-basics.md#overview score=0.46 relevant=no
+3. keda-runbook.md#overview score=0.42 relevant=no
+4. inference-service.md#operational-notes score=0.40 relevant=no
+5. keda-runbook.md#diagnostic-steps score=0.39 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: unanswerable-oncall-001
+Question: Who was the on-call engineer for the oscillation incident?
+Answerable: no
+Retrieved:
+1. keda-runbook.md#replica-oscillation score=0.37 relevant=no
+2. keda-runbook-v1.md#replica-oscillation score=0.33 relevant=no
+3. distractors/cpu-hpa-runbook.md#replica-oscillation score=0.31 relevant=no
+4. scaling-postmortem.md#root-cause score=0.33 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: unanswerable-cost-001
+Question: What was the cloud cost impact of the oscillation incident?
+Answerable: no
+Retrieved:
+1. scaling-postmortem.md#root-cause score=0.33 relevant=no
+2. scaling-postmortem.md#what-happened score=0.32 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: unanswerable-exact-time-001
+Question: How many pods were running at exactly 14:22 during the incident?
+Answerable: no
+Retrieved:
+1. scaling-postmortem.md#what-happened score=0.41 relevant=no
+2. inference-service.md#operational-notes score=0.37 relevant=no
+3. distractors/gke-node-autoscaling.md#root-cause score=0.34 relevant=no
+4. distractors/k8s-deployment-guide.md#replica-count score=0.34 relevant=no
+5. keda-runbook.md#missing-resource-requests score=0.33 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: unanswerable-model-artifact-001
+Question: What ML model artifact version was loaded on inference-worker pods?
+Answerable: no
+Retrieved:
+1. scaling-postmortem.md#what-happened score=0.62 relevant=no
+2. inference-service.md#inference-worker-service-documentation score=0.55 relevant=no
+3. inference-service.md#overview score=0.57 relevant=no
+4. distractors/legacy-inference-service.md#overview score=0.55 relevant=no
+5. distractors/legacy-inference-service.md#keda-scaling score=0.46 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: unanswerable-ticket-001
+Question: What Jira ticket tracked the oscillation incident?
+Answerable: no
+Retrieved:
+1. scaling-postmortem.md#root-cause score=0.32 relevant=no
+2. keda-runbook.md#symptoms score=0.31 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: unanswerable-customer-001
+Question: Which customer workloads were affected by inference API errors?
+Answerable: no
+Retrieved:
+1. distractors/legacy-inference-service.md#overview score=0.53 relevant=no
+2. scaling-postmortem.md#what-happened score=0.45 relevant=no
+3. inference-service.md#components score=0.44 relevant=no
+4. inference-service.md#inference-worker-service-documentation score=0.42 relevant=no
+5. distractors/legacy-inference-service.md#keda-scaling score=0.41 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: unanswerable-future-001
+Question: What activation threshold will be used after the next quarterly review?
+Answerable: no
+Retrieved:
+1. keda-runbook.md#threshold-configuration score=0.43 relevant=no
+2. distractors/cpu-hpa-runbook.md#threshold-configuration score=0.39 relevant=no
+3. keda-runbook-v1.md#threshold-configuration score=0.38 relevant=no
+4. scaling-postmortem.md#remediation-applied score=0.39 relevant=no
+5. inference-service.md#keda-scaling-configuration score=0.34 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: distractor-ecs-001
+Question: How does ECS target tracking differ from inference-worker KEDA scaling?
+Answerable: yes
+Expected sources:
+- distractors/ecs-autoscaling.md
+- inference-service.md
+Expected chunks:
+- distractors/ecs-autoscaling.md#scaling-policy
+- inference-service.md#keda-scaling-configuration
+Retrieved:
+1. distractors/ecs-autoscaling.md#overview score=0.59 relevant=no
+2. inference-service.md#keda-scaling-configuration score=0.54 relevant=yes
+3. distractors/ecs-autoscaling.md#scaling-policy score=0.56 relevant=yes
+4. distractors/legacy-inference-service.md#keda-scaling score=0.50 relevant=no
+5. keda-runbook.md#root-causes score=0.49 relevant=no
+First relevant rank: 2
+Hit@1: no
+Hit@5: yes
+Reciprocal rank: 0.500
+Precision@5: 0.400
+
+Question ID: distractor-image-processor-001
+Question: Does image-processor use the same Redis queue as inference-worker?
+Answerable: yes
+Expected sources:
+- distractors/image-processor-service.md
+Expected chunks:
+- distractors/image-processor-service.md#overview
+Retrieved:
+1. distractors/image-processor-service.md#queue-depth score=0.78 relevant=no
+2. inference-service.md#queue-based-processing score=0.75 relevant=no
+3. distractors/image-processor-service.md#overview score=0.69 relevant=yes
+4. distractors/legacy-inference-service.md#queue-depth score=0.67 relevant=no
+5. inference-service.md#overview score=0.68 relevant=no
+First relevant rank: 3
+Hit@1: no
+Hit@5: yes
+Reciprocal rank: 0.333
+Precision@5: 0.200
+
+Question ID: distractor-batch-worker-001
+Question: Was the batch-worker CPU saturation incident caused by queue-depth metrics?
+Answerable: yes
+Expected sources:
+- distractors/batch-worker-postmortem.md
+Expected chunks:
+- distractors/batch-worker-postmortem.md#root-cause
+Retrieved:
+1. distractors/batch-worker-postmortem.md#root-cause score=0.57 relevant=yes
+2. distractors/training-worker-service.md#queue-depth score=0.54 relevant=no
+3. distractors/image-processor-service.md#queue-depth score=0.53 relevant=no
+4. inference-service.md#queue-based-processing score=0.49 relevant=no
+5. scaling-postmortem.md#root-cause score=0.48 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.200
+
+Question ID: distractor-legacy-001
+Question: Does the legacy inference-api service use Redis queue depth?
+Answerable: yes
+Expected sources:
+- distractors/legacy-inference-service.md
+Expected chunks:
+- distractors/legacy-inference-service.md#queue-depth
+Retrieved:
+1. distractors/legacy-inference-service.md#queue-depth score=0.85 relevant=yes
+2. inference-service.md#queue-based-processing score=0.78 relevant=no
+3. inference-service.md#overview score=0.71 relevant=no
+4. distractors/image-processor-service.md#queue-depth score=0.67 relevant=no
+5. distractors/ecs-autoscaling.md#queue-depth score=0.58 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.200
+
+Question ID: paraphrase-stabilization-001
+Question: Why shouldn't scale-down happen immediately after the queue looks empty?
+Answerable: yes
+Expected sources:
+- scaling-postmortem.md
+- keda-runbook.md
+Expected chunks:
+- scaling-postmortem.md#root-cause
+- keda-runbook.md#scale-down-stabilization
+Retrieved:
+1. scaling-postmortem.md#root-cause score=0.58 relevant=yes
+2. keda-runbook.md#scale-down-stabilization score=0.51 relevant=yes
+3. distractors/ecs-autoscaling.md#scaling-policy score=0.53 relevant=no
+4. inference-service.md#keda-scaling-configuration score=0.51 relevant=no
+5. scaling-postmortem.md#remediation-applied score=0.52 relevant=no
+First relevant rank: 1
+Hit@1: yes
+Hit@5: yes
+Reciprocal rank: 1.000
+Precision@5: 0.400
+
+Question ID: exact-field-stabilization-001
+Question: Which ScaledObject field controls scale-down stabilization duration?
+Answerable: yes
+Expected sources:
+- scaling-postmortem.md
+- keda-runbook.md
+Expected chunks:
+- scaling-postmortem.md#root-cause
+- keda-runbook.md#replica-oscillation
+Retrieved:
+1. keda-runbook-v1.md#scale-down-stabilization score=0.54 relevant=no
+2. scaling-postmortem.md#lessons-learned score=0.57 relevant=no
+3. keda-runbook.md#scale-down-stabilization score=0.47 relevant=no
+4. scaling-postmortem.md#remediation-applied score=0.43 relevant=no
+5. keda-runbook.md#diagnostic-steps score=0.41 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: timeline-001
+Question: When did replicas first scale from 2 to 20 during the incident?
+Answerable: yes
+Expected sources:
+- scaling-postmortem.md
+Expected chunks:
+- scaling-postmortem.md#timeline
+Retrieved:
+1. scaling-postmortem.md#evidence score=0.47 relevant=no
+2. scaling-postmortem.md#timeline score=0.40 relevant=yes
+3. distractors/k8s-deployment-guide.md#replica-count score=0.41 relevant=no
+4. distractors/gke-node-autoscaling.md#what-happened score=0.36 relevant=no
+5. inference-service.md#operational-notes score=0.35 relevant=no
+First relevant rank: 2
+Hit@1: no
+Hit@5: yes
+Reciprocal rank: 0.500
+Precision@5: 0.200
+
+Question ID: severity-001
+Question: What severity level was assigned to the oscillation incident?
+Answerable: yes
+Expected sources:
+- scaling-postmortem.md
+Expected chunks:
+- scaling-postmortem.md#incident-summary
+Retrieved:
+1. scaling-postmortem.md#root-cause score=0.45 relevant=no
+2. scaling-postmortem.md#lessons-learned score=0.44 relevant=no
+3. keda-runbook.md#symptoms score=0.38 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: dependencies-001
+Question: What external dependencies does inference-worker require?
+Answerable: yes
+Expected sources:
+- inference-service.md
+Expected chunks:
+- inference-service.md#dependencies
+Retrieved:
+1. inference-service.md#inference-worker-service-documentation score=0.58 relevant=no
+2. distractors/legacy-inference-service.md#overview score=0.57 relevant=no
+3. inference-service.md#overview score=0.57 relevant=no
+4. distractors/image-processor-service.md#queue-depth score=0.43 relevant=no
+5. distractors/legacy-inference-service.md#legacy-inference-service-deprecated score=0.41 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+Question ID: ambiguous-scaling-001
+Question: Something is wrong with autoscaling — where should I start?
+Answerable: yes
+Expected sources:
+- keda-runbook.md
+Expected chunks:
+- keda-runbook.md#replica-oscillation
+Retrieved:
+1. distractors/gke-node-autoscaling.md#remediation score=0.48 relevant=no
+2. distractors/gke-node-autoscaling.md#root-cause score=0.47 relevant=no
+3. keda-runbook.md#keda-autoscaling-runbook score=0.45 relevant=no
+4. keda-runbook.md#multiple-autoscalers score=0.46 relevant=no
+5. distractors/ecs-autoscaling.md#overview score=0.43 relevant=no
+First relevant rank: -
+Hit@1: no
+Hit@5: no
+Reciprocal rank: 0.000
+Precision@5: 0.000
+
+============================================================
+Source-level metrics
+  Hit Rate@1:  0.340
+  Hit Rate@5:  0.755
+  Recall@5:    0.736
+  Precision@5: 0.251
+  MRR:         0.664
+Chunk-level metrics
+  Hit Rate@5:  0.509
+  Answerable Hit Rate@5: 0.628
+  Recall@5:    0.491
+  Precision@5: 0.119
+  MRR:         0.418
+Ranking metrics
+  nDCG@5:      0.441
+Diversity metrics
+  Unique-source Recall@5: 0.925
+  Avg unique sources@5:   3.472
+  Avg max source concentration@5: 0.428
+Answerability metrics
+  Answerability accuracy: 1.000
+  False evidence rate:    0.000
+  Empty retrieval rate:   0.000
+
+Failure analysis (answerable questions only)
+  Correct (chunk Hit@5): 27/43
+  Failure rate: 0.372
+  Dominant failure mode: wrong_section
+  Breakdown:
+    wrong_section: 13
+    wrong_source: 3
+  Sample failures (first 5):
+    [wrong_section] oscillation-root-cause-001: Correct file in top-5 but wrong section ranked first (source rank 1, chunk rank -).
+    [wrong_section] min-replicas-001: Correct file in top-5 but wrong section ranked first (source rank 1, chunk rank -).
+    [wrong_section] scaling-mechanism-001: Correct file in top-5 but wrong section ranked first (source rank 1, chunk rank -).
+    [wrong_section] activation-threshold-before-001: Correct file in top-5 but wrong section ranked first (source rank 2, chunk rank -).
+    [wrong_section] max-replicas-001: Correct file in top-5 but wrong section ranked first (source rank 2, chunk rank -).
+
+Threshold results
+  hit_rate_at_1: 0.340 (threshold 0.100) PASS
+  hit_rate_at_5: 0.755 (threshold 0.700) PASS
+  recall_at_5: 0.736 (threshold 0.700) PASS
+  mrr: 0.664 (threshold 0.500) PASS
+  answerable_chunk_hit_rate_at_5: 0.628 (threshold 0.700) FAIL
+  stale_chunk_failures: 0.000 (threshold 0.000) PASS
+Overall: FAIL
