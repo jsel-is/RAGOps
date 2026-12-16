@@ -26,9 +26,7 @@ class GenerationService:
         self._ollama = ollama_client or OllamaClient()
 
     def _build_context(self, chunks: list[RetrievedChunk]) -> str:
-        tuples = [
-            (c.citation_label, c.chunk.metadata.source, c.chunk.text) for c in chunks
-        ]
+        tuples = [(c.citation_label, c.chunk.metadata.source, c.chunk.text) for c in chunks]
         return format_context(tuples)
 
     def _detect_insufficient_evidence(self, answer: str, chunks: list[RetrievedChunk]) -> bool:

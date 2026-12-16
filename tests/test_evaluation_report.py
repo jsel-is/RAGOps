@@ -1,6 +1,5 @@
 """Tests for evaluation reporting and thresholds."""
 
-import json
 from pathlib import Path
 
 from app.config import Settings
@@ -31,7 +30,9 @@ def test_threshold_failure_exits_logic() -> None:
         RECALL_AT_5_THRESHOLD=0.99,
         MRR_THRESHOLD=0.99,
     )
-    report = evaluate_thresholds(settings, {"hit_rate_at_1": 0.5, "hit_rate_at_5": 0.5, "recall_at_5": 0.5, "mrr": 0.5})
+    report = evaluate_thresholds(
+        settings, {"hit_rate_at_1": 0.5, "hit_rate_at_5": 0.5, "recall_at_5": 0.5, "mrr": 0.5}
+    )
     assert not report.passed
 
 

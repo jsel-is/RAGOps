@@ -25,7 +25,8 @@ class EvaluationQuestion(BaseModel):
             self.id = digest[:12]
         if self.answerable and not self.relevant_sources and not self.relevant_chunk_ids:
             raise ValueError(
-                f"Question {self.id}: answerable questions need relevant_sources or relevant_chunk_ids"
+                f"Question {self.id}: answerable questions need "
+                "relevant_sources or relevant_chunk_ids"
             )
         if not self.answerable and self.expected_behavior is None:
             self.expected_behavior = "insufficient_evidence"

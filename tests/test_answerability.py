@@ -27,7 +27,9 @@ def test_unanswerable_with_irrelevant_retrieval_is_correct() -> None:
         answerable=False,
         expected_behavior="insufficient_evidence",
     )
-    results = [[_result("distractors/ecs-autoscaling.md", "distractors/ecs-autoscaling.md#overview")]]
+    results = [
+        [_result("distractors/ecs-autoscaling.md", "distractors/ecs-autoscaling.md#overview")]
+    ]
     assert answerability_accuracy([question], results) == 1.0
     assert false_evidence_rate([question], results) == 0.0
 

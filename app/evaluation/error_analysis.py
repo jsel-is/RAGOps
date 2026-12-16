@@ -74,9 +74,7 @@ def classify_answerable_failure(
     k: int = 5,
 ) -> QueryFailureAnalysis:
     top_k = results[:k]
-    source_hit = any(
-        is_source_relevant(question, result.chunk.metadata.source) for result in top_k
-    )
+    source_hit = any(is_source_relevant(question, result.chunk.metadata.source) for result in top_k)
     chunk_hit = any(is_chunk_relevant(question, result.chunk) for result in top_k)
 
     top_source = top_k[0].chunk.metadata.source if top_k else None

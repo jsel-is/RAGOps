@@ -23,7 +23,9 @@ def test_removes_exact_duplicate_ids() -> None:
         _chunk("a.md", "same", "id-1"),
         _chunk("a.md", "same", "id-1"),
     ]
-    result = apply_diversity_controls(candidates, top_k=5, max_chunks_per_source=2, near_duplicate_threshold=0.95)
+    result = apply_diversity_controls(
+        candidates, top_k=5, max_chunks_per_source=2, near_duplicate_threshold=0.95
+    )
     assert len(result) == 1
 
 
@@ -33,7 +35,9 @@ def test_removes_near_duplicate_text() -> None:
         _chunk("a.md", text, "id-1"),
         _chunk("b.md", text, "id-2"),
     ]
-    result = apply_diversity_controls(candidates, top_k=5, max_chunks_per_source=2, near_duplicate_threshold=0.95)
+    result = apply_diversity_controls(
+        candidates, top_k=5, max_chunks_per_source=2, near_duplicate_threshold=0.95
+    )
     assert len(result) == 1
 
 
@@ -44,7 +48,9 @@ def test_enforces_max_chunks_per_source() -> None:
         _chunk("a.md", "three", "id-3"),
         _chunk("b.md", "four", "id-4"),
     ]
-    result = apply_diversity_controls(candidates, top_k=5, max_chunks_per_source=2, near_duplicate_threshold=0.5)
+    result = apply_diversity_controls(
+        candidates, top_k=5, max_chunks_per_source=2, near_duplicate_threshold=0.5
+    )
     assert len(result) == 3
     assert sum(1 for item in result if item.chunk.metadata.source == "a.md") == 2
 
@@ -74,7 +80,9 @@ def test_preserves_rank_order() -> None:
             citation_label="",
         ),
     ]
-    result = apply_diversity_controls(candidates, top_k=2, max_chunks_per_source=2, near_duplicate_threshold=0.95)
+    result = apply_diversity_controls(
+        candidates, top_k=2, max_chunks_per_source=2, near_duplicate_threshold=0.95
+    )
     assert result[0].chunk.id == "id-high"
 
 
@@ -94,5 +102,7 @@ def test_allows_two_necessary_chunks_same_source() -> None:
         ),
         _chunk("b.md", "gamma section unrelated queue monitoring guidance", "id-3"),
     ]
-    result = apply_diversity_controls(candidates, top_k=3, max_chunks_per_source=2, near_duplicate_threshold=0.95)
+    result = apply_diversity_controls(
+        candidates, top_k=3, max_chunks_per_source=2, near_duplicate_threshold=0.95
+    )
     assert len(result) == 3

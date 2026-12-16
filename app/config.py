@@ -57,9 +57,7 @@ class Settings(BaseSettings):
     eval_answerable_chunk_hit_at_5_threshold: float = Field(
         default=0.70, alias="ANSWERABLE_CHUNK_HIT_AT_5_THRESHOLD"
     )
-    eval_max_stale_chunk_failures: float = Field(
-        default=0.0, alias="MAX_STALE_CHUNK_FAILURES"
-    )
+    eval_max_stale_chunk_failures: float = Field(default=0.0, alias="MAX_STALE_CHUNK_FAILURES")
 
     # Logging
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")

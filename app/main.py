@@ -19,9 +19,7 @@ from app.observability.metrics import REQUEST_COUNT, REQUEST_LATENCY
 class RequestIdMiddleware(BaseHTTPMiddleware):
     """Attach a unique request ID to each request for structured logging."""
 
-    async def dispatch(
-        self, request: Request, call_next: RequestResponseEndpoint
-    ) -> Response:
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         request_id = request.headers.get("X-Request-ID", str(uuid.uuid4()))
         request.state.request_id = request_id
         start = time.perf_counter()

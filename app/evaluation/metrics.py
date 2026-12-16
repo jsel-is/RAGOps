@@ -10,7 +10,6 @@ from app.evaluation.relevance import (
     is_chunk_id_match,
     is_chunk_relevant,
     is_source_relevant,
-    normalize_logical_id,
     normalize_source,
     relevant_source_set,
 )
@@ -56,9 +55,7 @@ def recall_at_k(
             found = sum(
                 1
                 for expected_id in question.relevant_chunk_ids
-                if any(
-                    is_chunk_id_match(expected_id, result.chunk.logical_id) for result in top_k
-                )
+                if any(is_chunk_id_match(expected_id, result.chunk.logical_id) for result in top_k)
             )
             recalls.append(found / len(question.relevant_chunk_ids))
         else:
@@ -95,7 +92,9 @@ def precision_at_k(
                 source = normalize_source(result.chunk.metadata.source)
                 if source not in unique_sources:
                     unique_sources.append(source)
-            relevant_unique = sum(1 for source in unique_sources if is_source_relevant(question, source))
+            relevant_unique = sum(
+                1 for source in unique_sources if is_source_relevant(question, source)
+            )
             scores.append(relevant_unique / min(k, len(unique_sources)))
 
     return sum(scores) / len(scores)
@@ -175,7 +174,9 @@ def average_unique_sources(results_per_question: list[list[RetrievedChunk]], k: 
     return total / len(results_per_question)
 
 
-def average_max_source_concentration(results_per_question: list[list[RetrievedChunk]], k: int) -> float:
+def average_max_source_concentration(
+    results_per_question: list[list[RetrievedChunk]], k: int
+) -> float:
     if not results_per_question:
         return 0.0
     total = sum(max_source_concentration(results, k) for results in results_per_question)

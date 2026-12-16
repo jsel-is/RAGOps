@@ -35,7 +35,9 @@ def build_embedding_text(source: str, heading: str, body: str) -> str:
     return f"{header}\n\n{body}" if header else body
 
 
-def make_logical_id(source: str, section_slug: str, part_index: int = 0, part_count: int = 1) -> str:
+def make_logical_id(
+    source: str, section_slug: str, part_index: int = 0, part_count: int = 1
+) -> str:
     base = f"{source}#{section_slug}"
     if part_count <= 1:
         return base
