@@ -1,6 +1,5 @@
 """Document ingestion orchestration."""
 
-
 from app.config import Settings, get_settings
 from app.ingestion.chunker import chunk_document
 from app.ingestion.loader import DocumentLoadError, discover_documents, load_document_text

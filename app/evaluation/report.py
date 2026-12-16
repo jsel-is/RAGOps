@@ -124,7 +124,9 @@ def aggregate_metrics(
         "recall_at_5": recall_at_k(questions, results_per_question, k, chunk_level=False),
         "chunk_recall_at_5": recall_at_k(questions, results_per_question, k, chunk_level=True),
         "precision_at_5": precision_at_k(questions, results_per_question, k, chunk_level=False),
-        "chunk_precision_at_5": precision_at_k(questions, results_per_question, k, chunk_level=True),
+        "chunk_precision_at_5": precision_at_k(
+            questions, results_per_question, k, chunk_level=True
+        ),
         "mrr": mean_reciprocal_rank(questions, results_per_question, chunk_level=False),
         "chunk_mrr": mean_reciprocal_rank(questions, results_per_question, chunk_level=True),
         "ndcg_at_5": ndcg_at_k(questions, results_per_question, k),
@@ -207,7 +209,8 @@ def format_text_report(report: dict[str, Any]) -> str:
         for item in query["retrieved"]:
             relevant = "yes" if item["chunk_relevant"] else "no"
             lines.append(
-                f"{item['rank']}. {item['logical_id']} score={item['score']:.2f} relevant={relevant}"
+                f"{item['rank']}. {item['logical_id']} "
+                f"score={item['score']:.2f} relevant={relevant}"
             )
         lines.append(f"First relevant rank: {query['first_relevant_rank'] or '-'}")
         lines.append(f"Hit@1: {'yes' if query['hit_at_1'] else 'no'}")
@@ -255,8 +258,7 @@ def format_text_report(report: dict[str, Any]) -> str:
     for item in report["threshold_results"]:
         status = "PASS" if item["passed"] else "FAIL"
         lines.append(
-            f"  {item['name']}: {item['value']:.3f} "
-            f"(threshold {item['threshold']:.3f}) {status}"
+            f"  {item['name']}: {item['value']:.3f} (threshold {item['threshold']:.3f}) {status}"
         )
 
     lines.append(f"Overall: {'PASS' if report['overall_pass'] else 'FAIL'}")

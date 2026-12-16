@@ -28,7 +28,10 @@ def is_chunk_id_match(expected: str, logical_id: str) -> bool:
 
 def is_chunk_relevant(question: EvaluationQuestion, chunk: DocumentChunk) -> bool:
     if question.relevant_chunk_ids:
-        return any(is_chunk_id_match(expected, chunk.logical_id) for expected in question.relevant_chunk_ids)
+        return any(
+            is_chunk_id_match(expected, chunk.logical_id)
+            for expected in question.relevant_chunk_ids
+        )
     if question.relevant_sources:
         return is_source_relevant(question, chunk.metadata.source)
     return False
@@ -51,7 +54,9 @@ def first_relevant_rank(question: EvaluationQuestion, results: list[RetrievedChu
     return None
 
 
-def first_relevant_source_rank(question: EvaluationQuestion, results: list[RetrievedChunk]) -> int | None:
+def first_relevant_source_rank(
+    question: EvaluationQuestion, results: list[RetrievedChunk]
+) -> int | None:
     for rank, result in enumerate(results, start=1):
         if is_source_relevant(question, result.chunk.metadata.source):
             return rank

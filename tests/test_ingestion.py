@@ -26,7 +26,8 @@ def mock_store() -> MagicMock:
 
 
 def test_ingest_processes_files(
-    documents_dir: Path, mock_store: MagicMock,
+    documents_dir: Path,
+    mock_store: MagicMock,
 ) -> None:
     settings = Settings(DOCUMENTS_PATH=documents_dir)
     service = IngestionService(store=mock_store, settings=settings)
@@ -38,7 +39,8 @@ def test_ingest_processes_files(
 
 
 def test_ingest_skips_existing_chunks(
-    documents_dir: Path, mock_store: MagicMock,
+    documents_dir: Path,
+    mock_store: MagicMock,
 ) -> None:
     settings = Settings(DOCUMENTS_PATH=documents_dir)
     service = IngestionService(store=mock_store, settings=settings)
@@ -60,7 +62,8 @@ def test_ingest_skips_existing_chunks(
 
 
 def test_ingest_force_reprocesses(
-    documents_dir: Path, mock_store: MagicMock,
+    documents_dir: Path,
+    mock_store: MagicMock,
 ) -> None:
     settings = Settings(DOCUMENTS_PATH=documents_dir)
     mock_store.get_all_chunk_ids.return_value = {"some-id"}

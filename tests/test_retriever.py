@@ -50,7 +50,8 @@ def test_retriever_filters_low_scores(mock_store: MagicMock, mock_embedding: Mag
 
 
 def test_retriever_assigns_citation_labels(
-    mock_store: MagicMock, mock_embedding: MagicMock,
+    mock_store: MagicMock,
+    mock_embedding: MagicMock,
 ) -> None:
     settings = Settings(MINIMUM_SIMILARITY_SCORE=0.1, RETRIEVAL_TOP_K=5)
     mock_store.query_vectors.return_value = [
@@ -65,7 +66,8 @@ def test_retriever_assigns_citation_labels(
 
 
 def test_retriever_deduplicates_similar_chunks(
-    mock_store: MagicMock, mock_embedding: MagicMock,
+    mock_store: MagicMock,
+    mock_embedding: MagicMock,
 ) -> None:
     settings = Settings(MINIMUM_SIMILARITY_SCORE=0.1, RETRIEVAL_TOP_K=5)
     duplicate_text = "This is identical content for deduplication test."
