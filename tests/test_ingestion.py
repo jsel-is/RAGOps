@@ -8,6 +8,7 @@ import pytest
 from qdrant_client import QdrantClient
 
 from app.config import Settings
+from app.ingestion import cli
 from app.ingestion.service import IngestionService
 from app.retrieval.qdrant_store import QdrantStore
 
@@ -94,3 +95,14 @@ def test_force_ingest_works_on_fresh_database(documents_dir: Path) -> None:
 
     service.ingest_directory(force=True)
     assert len(store.get_all_chunk_ids()) == 1
+
+
+def test_ingest_command_fails_when_nothing_was_loaded(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(cli, "QdrantStore", MagicMock())
+    service = MagicMock()
+    monkeypatch.setattr(cli, "IngestionService", lambda _store: service)
+
+    service.ingest_directory.return_value = (14, 72, 0, [])
+    assert cli.main() == 0
+    service.ingest_directory.return_value = (0, 0, 0, ["Documents directory not found"])
+    assert cli.main() == 1

@@ -1,0 +1,16 @@
+{
+  "name": "ragops-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Desktop dashboard for the RAGOps evaluation",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "45.8.1"
+  }
+}

@@ -43,6 +43,25 @@ jobs:
         if: ${{ !cancelled() }}
         run: make test
 
+  dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install without running package scripts
+        run: npm ci --ignore-scripts
+
+      - name: Test
+        run: npm test
+
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 20

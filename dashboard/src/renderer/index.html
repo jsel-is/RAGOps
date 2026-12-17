@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'" />
+    <title>RAGOps evaluation</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>RAGOps evaluation</h1>
+        <p id="source" class="muted"></p>
+      </div>
+      <div class="actions">
+        <div id="results-choice" class="segmented" role="group" aria-label="Results shown"></div>
+        <button id="run-search" type="button">Test search</button>
+        <button id="run-answers" type="button" class="primary">Test answers</button>
+      </div>
+    </header>
+    <section id="services" aria-label="Services"></section>
+    <section id="run" aria-live="polite" hidden></section>
+    <main>
+      <section id="tiles" aria-label="Summary"></section>
+      <section id="charts" aria-label="Charts"></section>
+      <section id="questions" aria-labelledby="questions-title">
+        <div class="questions-head">
+          <h2 id="questions-title">Questions</h2>
+          <div class="filters">
+            <div id="filter" class="segmented" role="group" aria-label="Filter questions"></div>
+            <input id="search-text" type="search" placeholder="Find a question" aria-label="Find a question" />
+          </div>
+        </div>
+        <div class="split">
+          <div class="table-wrap"><table id="table"></table></div>
+          <aside id="detail" aria-label="Selected question"></aside>
+        </div>
+      </section>
+    </main>
+    <div id="tooltip" role="status" hidden></div>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-.PHONY: install run test lint typecheck evaluate evaluate-answers demo compose-up compose-down
+.PHONY: install run test lint typecheck evaluate evaluate-answers dashboard demo compose-up compose-down
 
 PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 PIP ?= $(PYTHON) -m pip
@@ -24,6 +24,9 @@ evaluate:
 
 evaluate-answers:
 	$(PYTHON) -m app.evaluation.answers --output-json demo/answer_evaluation.json
+
+dashboard:
+	cd dashboard && npm install && npm start
 
 demo:
 	chmod +x scripts/run_demo.sh
