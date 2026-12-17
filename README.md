@@ -54,7 +54,7 @@ flowchart LR
 
 1. **Ingestion** splits Markdown on headings and YAML on resources. Each chunk keeps its parent headings, so it still says which service or incident it belongs to.
 2. **Retrieval** takes 20 candidates from Qdrant, reranks them by word overlap, removes near-duplicates and returns at most 2 chunks per document.
-3. **Generation** answers only from those chunks, cites them as `[S1]` and states what is uncertain.
+3. **Generation** asks the LLM for a fixed JSON structure. Evidence can only cite retrieved chunks, as `[S1]`, and deprecated documents are marked for the model.
 4. **Evaluation** scores retrieval and missing-evidence detection separately.
 
 ## Evaluation
@@ -82,10 +82,11 @@ When the documents do not contain the answer, `/ask` should say so and set `insu
 
 | Metric | Result | Better |
 |--------|--------|--------|
-| Missing evidence detected (unanswerable questions flagged) | 7 of 10 | Higher |
-| False alarms (answerable questions flagged) | 5 of 43 | Lower |
+| Missing evidence detected (unanswerable questions flagged) | 10 of 10 | Higher |
+| False alarms (answerable questions flagged) | 7 of 43 | Lower |
+| Time per answer on a laptop: average, slowest | 7.5 s, 13.1 s | Lower |
 
-The answers are better than the flag. All 10 unanswerable questions got a reply saying the information is missing: nine from the model and one fixed reply because nothing was retrieved. The flag missed three of them because it matches set phrases such as "insufficient evidence". Of the five false alarms, one was a correct answer and four were answers that failed to find what they needed.
+In four of the seven false alarms the answer says it could not find the information. In the other three it gives at least a partial answer, so the flag errs on the side of caution.
 
 See [the methodology](docs/METHODOLOGY.md) for definitions and limits.
 
@@ -112,21 +113,21 @@ CI also builds the image, starts the Compose stack, ingests into an empty databa
 | Local LLM through Ollama | No cloud API or data leaving the machine |
 | Separate `/search` and `/ask` | Shows whether a bad answer came from retrieval or generation |
 | Deterministic chunk IDs | Unchanged chunks are skipped on re-ingest |
+| Structured output with thinking turned off | Hidden thinking took most of the response time. A one- or two-sentence check before the answer replaces it. |
 | No LLM judge | Retrieval scores stay reproducible |
 
 ## Known limitations
 
-- The `insufficient_evidence` flag relies on matching phrases, so it misses some answers that say the information is missing.
-- Answers took 45 seconds on average and up to 104 on a laptop with `qwen3:4b`. Requests fail after 120.
+- The `insufficient_evidence` flag is the model's own judgement, so it can be wrong.
+- Answers are much slower without a GPU, and requests fail after 120 seconds by default.
 - Ingestion runs in the request and blocks other requests until it finishes.
 - Re-ingesting an edited document without `force` leaves its old chunks in Qdrant.
 - `/health` returns HTTP 200 even when Qdrant is down, so it is not a readiness check.
-- Deprecated documents are labelled in metadata but not ranked lower.
+- Deprecated documents are marked for the LLM but not ranked lower, so they can crowd out current ones.
 - There is no authentication.
 
 ## Next steps
 
-- Have the model return the insufficient-evidence flag as structured output
 - Helm chart with separate liveness and readiness probes
 - Reproduce the oscillation on a `kind` cluster and ingest its real events and metrics
 - Compare a cross-encoder reranker and hybrid search against the current baseline
