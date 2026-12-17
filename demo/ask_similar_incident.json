@@ -1,5 +1,5 @@
 {
-    "answer": "Summary\nThe retrieved sources describe a single incident (the \"Inference Worker Replica Oscillation\" postmortem) and a general KEDA autoscaling runbook. There is no evidence of any previous incident with similar oscillation symptoms.\n\nEvidence\n- [S1] and [S3] detail the same incident (inference worker replica oscillation) with oscillation symptoms (e.g., replicas oscillating between 2 and 20, repeating every 15-20 minutes).\n- [S2] describes the symptoms of replica oscillation in general (e.g., replicas oscillating between min and max, frequent scale cycles, queue depth spikes) but does not reference a specific incident.\n\nLikely causes\nN/A\n\nRecommended next checks\nN/A\n\nUncertainty\nThe retrieved evidence does not include any information about previous incidents. The sources only describe one incident (the inference worker replica oscillation) and a general runbook for KEDA autoscaling.",
+    "answer": "Summary\nThe retrieved sources describe an incident with replica oscillation symptoms but do not mention any previous incidents with similar symptoms.\n\nEvidence\n- KEDA ScaledObject events showed 47 scale actions in 4 hours [S1]\n- Grafana dashboard confirmed metric spikes correlated with scale-up events [S1]\n- After remediation, replica count stabilized between 4\u20138 during similar traffic [S1]\n- Deployment replicas oscillate between minimum and maximum values (e.g., 2 and 20) [S2]\n- HPA or ScaledObject events show frequent scale-up and scale-down cycles [S2]\n\nLikely causes\nNone stated.\n\nRecommended next checks\nNone stated.\n\nUncertainty\nThe sources describe the current incident's oscillation symptoms but do not reference any previous incidents with similar symptoms.",
     "sources": [
         {
             "label": "S1",
@@ -51,5 +51,5 @@
         }
     ],
     "retrieval_count": 3,
-    "insufficient_evidence": false
+    "insufficient_evidence": true
 }

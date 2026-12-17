@@ -1,11 +1,16 @@
 """Ollama HTTP client for text generation."""
 
+from typing import Any
+
 import httpx
 
 from app.config import Settings, get_settings
 from app.logging_config import get_logger
 
 logger = get_logger(__name__)
+
+# Stops a runaway generation; normal structured answers use well under half of this.
+MAX_OUTPUT_TOKENS = 1024
 
 
 class OllamaError(Exception):
@@ -23,16 +28,24 @@ class OllamaClient:
         self,
         system_prompt: str,
         user_prompt: str,
+        response_schema: dict[str, Any],
         temperature: float = 0.1,
     ) -> str:
-        """Generate a completion from Ollama."""
+        """Generate JSON matching ``response_schema``.
+
+        Thinking is off because it took most of the response time and was discarded.
+        The schema matters for that too: without it, some models write their
+        reasoning into the answer instead.
+        """
         url = f"{self._base_url}/api/generate"
         payload = {
             "model": self._settings.ollama_model,
             "system": system_prompt,
             "prompt": user_prompt,
             "stream": False,
-            "options": {"temperature": temperature},
+            "think": False,
+            "format": response_schema,
+            "options": {"temperature": temperature, "num_predict": MAX_OUTPUT_TOKENS},
         }
 
         try:

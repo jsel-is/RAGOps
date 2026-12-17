@@ -1,5 +1,5 @@
 RAGOps demo run
-Date: 2026-12-17T08:41:22Z
+Date: 2026-12-17T11:15:59Z
 API_URL: http://localhost:8000
 OLLAMA_MODEL: qwen3:4b
 EMBEDDING_MODEL: sentence-transformers/all-MiniLM-L6-v2
