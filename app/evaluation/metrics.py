@@ -4,7 +4,6 @@ import math
 
 from app.evaluation.dataset import EvaluationQuestion
 from app.evaluation.relevance import (
-    chunk_relevance_grade,
     first_relevant_rank,
     first_relevant_source_rank,
     is_chunk_id_match,
@@ -126,27 +125,39 @@ def _dcg(relevances: list[int], k: int) -> float:
     return total
 
 
+def _label_grades(question: EvaluationQuestion) -> dict[str, int]:
+    """Grade of every labelled chunk (ungraded labels count as 1)."""
+    grades = dict.fromkeys(question.relevant_chunk_ids, 1)
+    grades.update(question.relevance)
+    return grades
+
+
 def ndcg_at_k(
     questions: list[EvaluationQuestion],
     results_per_question: list[list[RetrievedChunk]],
     k: int,
 ) -> float:
-    if not questions:
-        return 0.0
+    """nDCG against the labels, so relevant chunks that were missed lower the score.
 
+    Each label is credited once, at its best rank. Questions without chunk
+    labels are skipped because they have no ideal ranking.
+    """
     scores: list[float] = []
     for question, results in zip(questions, results_per_question, strict=True):
-        top_k = results[:k]
-        gained = [chunk_relevance_grade(question, result.chunk) for result in top_k]
-        ideal = sorted(
-            [chunk_relevance_grade(question, result.chunk) for result in results],
-            reverse=True,
-        )
-        dcg = _dcg(gained, k)
-        idcg = _dcg(ideal, k)
-        scores.append(dcg / idcg if idcg > 0 else 0.0)
+        remaining = _label_grades(question)
+        idcg = _dcg(sorted(remaining.values(), reverse=True), k)
+        if idcg == 0:
+            continue
+        gained: list[int] = []
+        for result in results[:k]:
+            match = next(
+                (key for key in remaining if is_chunk_id_match(key, result.chunk.logical_id)),
+                None,
+            )
+            gained.append(remaining.pop(match) if match is not None else 0)
+        scores.append(_dcg(gained, k) / idcg)
 
-    return sum(scores) / len(scores)
+    return sum(scores) / len(scores) if scores else 0.0
 
 
 def unique_sources_in_top_k(results: list[RetrievedChunk], k: int) -> int:
@@ -181,25 +192,3 @@ def average_max_source_concentration(
         return 0.0
     total = sum(max_source_concentration(results, k) for results in results_per_question)
     return total / len(results_per_question)
-
-
-def unique_source_recall_at_k(
-    questions: list[EvaluationQuestion],
-    results_per_question: list[list[RetrievedChunk]],
-    k: int,
-) -> float:
-    if not questions:
-        return 0.0
-
-    recalls: list[float] = []
-    for question, results in zip(questions, results_per_question, strict=True):
-        relevant = relevant_source_set(question)
-        if not relevant:
-            recalls.append(1.0)
-            continue
-        retrieved_unique = {
-            normalize_source(result.chunk.metadata.source) for result in results[:k]
-        }
-        recalls.append(len(relevant & retrieved_unique) / len(relevant))
-
-    return sum(recalls) / len(recalls)

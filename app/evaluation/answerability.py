@@ -1,52 +1,44 @@
-"""Answerability evaluation metrics."""
+"""Metrics for whether the system admits that evidence is missing."""
 
 from app.evaluation.dataset import EvaluationQuestion
-from app.evaluation.relevance import is_chunk_relevant
 from app.models.domain import RetrievedChunk
 
 
-def answerability_accuracy(
+def empty_retrieval_rate(
     questions: list[EvaluationQuestion],
     results_per_question: list[list[RetrievedChunk]],
+    answerable: bool,
 ) -> float:
-    pairs = [
-        (question, results)
+    """Share of answerable (or unanswerable) questions that retrieved nothing.
+
+    High is good for unanswerable questions and bad for answerable ones.
+    """
+    selected = [
+        results
         for question, results in zip(questions, results_per_question, strict=True)
-        if not question.answerable
+        if question.answerable == answerable
     ]
-    if not pairs:
-        return 1.0
-
-    correct = sum(
-        1
-        for question, results in pairs
-        if not any(is_chunk_relevant(question, result.chunk) for result in results)
-    )
-    return correct / len(pairs)
+    if not selected:
+        return 0.0
+    return sum(1 for results in selected if not results) / len(selected)
 
 
-def false_evidence_rate(
+def flagged_rate(
     questions: list[EvaluationQuestion],
-    results_per_question: list[list[RetrievedChunk]],
+    flagged: list[bool],
+    answerable: bool,
 ) -> float:
-    pairs = [
-        (question, results)
-        for question, results in zip(questions, results_per_question, strict=True)
-        if not question.answerable
+    """Share of answerable (or unanswerable) questions flagged as insufficient evidence.
+
+    For unanswerable questions this is the detection rate; for answerable ones it
+    is the false-alarm rate. Report both: a system that flags everything scores
+    perfectly on the first and fails the second.
+    """
+    selected = [
+        flag
+        for question, flag in zip(questions, flagged, strict=True)
+        if question.answerable == answerable
     ]
-    if not pairs:
+    if not selected:
         return 0.0
-
-    false_count = sum(
-        1
-        for question, results in pairs
-        if any(is_chunk_relevant(question, result.chunk) for result in results)
-    )
-    return false_count / len(pairs)
-
-
-def empty_retrieval_rate(results_per_question: list[list[RetrievedChunk]]) -> float:
-    if not results_per_question:
-        return 0.0
-    empty = sum(1 for results in results_per_question if not results)
-    return empty / len(results_per_question)
+    return sum(selected) / len(selected)

@@ -16,8 +16,8 @@ The `inference-worker` Deployment in the `ml-serving` namespace oscillated betwe
 
 ## Timeline
 
-- **14:00** — Queue depth metric begins crossing KEDA activation threshold repeatedly
-- **14:15** — Replicas scale from 2 to 20 within 10 minutes
+- **14:00** — Bursts begin pushing the raw queue depth metric above 100 messages
+- **14:15** — Replicas scale from 2 to 20 within 10 minutes (100 messages at 5 per replica)
 - **14:30** — Queue appears empty; scale-down begins
 - **14:45** — Replicas drop to 2; queue depth spikes again within 60 seconds
 - **15:00–18:00** — Oscillation pattern repeats every 15–20 minutes
@@ -26,7 +26,7 @@ The `inference-worker` Deployment in the `ml-serving` namespace oscillated betwe
 
 Two configuration issues combined to cause oscillation:
 
-1. **Unstable queue-depth metric** — The `inference_queue_depth` Prometheus metric was raw (no smoothing). Brief traffic bursts caused the metric to cross the activation threshold of 50, even though sustained queue depth rarely exceeded 30.
+1. **Unstable queue-depth metric** — The `inference_queue_depth` Prometheus metric was raw (no smoothing). The trigger `threshold` was 5 messages per replica, so brief bursts above 100 messages requested the maximum of 20 replicas, even though sustained queue depth rarely exceeded 30 (6 replicas).
 
 2. **Short scale-down stabilization period** — `scaleDown.stabilizationWindowSeconds` was set to **60 seconds**. Scale-down recommendations were applied almost immediately after the queue appeared empty, but delayed metric reporting meant work was still arriving.
 
@@ -41,7 +41,7 @@ Two configuration issues combined to cause oscillation:
 1. Created Prometheus recording rule `inference_queue_depth:avg5m` for smoothed queue depth
 2. Updated ScaledObject to use smoothed metric as trigger
 3. Increased `scaleDown.stabilizationWindowSeconds` from 60s to **300s**
-4. Raised activation threshold from 50 to 80 based on baseline analysis
+4. Raised the trigger `threshold` from 5 to 8 messages per replica based on baseline analysis
 
 ## Lessons Learned
 

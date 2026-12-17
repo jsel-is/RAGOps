@@ -24,19 +24,19 @@ class ThresholdReport:
 
 def evaluate_thresholds(settings: Settings, metrics: dict[str, float]) -> ThresholdReport:
     min_checks = [
-        ("hit_rate_at_1", metrics.get("hit_rate_at_1", 0.0), settings.eval_hit_rate_at_1_threshold),
-        ("hit_rate_at_5", metrics.get("hit_rate_at_5", 0.0), settings.eval_hit_rate_at_5_threshold),
-        ("recall_at_5", metrics.get("recall_at_5", 0.0), settings.eval_recall_at_5_threshold),
-        ("mrr", metrics.get("mrr", 0.0), settings.eval_mrr_threshold),
-        (
-            "answerable_chunk_hit_rate_at_5",
-            metrics.get("answerable_chunk_hit_rate_at_5", 0.0),
-            settings.eval_answerable_chunk_hit_at_5_threshold,
-        ),
+        ("source_hit_rate_at_1", settings.eval_source_hit_at_1_threshold),
+        ("source_hit_rate_at_5", settings.eval_source_hit_at_5_threshold),
+        ("source_mrr", settings.eval_source_mrr_threshold),
+        ("chunk_hit_rate_at_5", settings.eval_chunk_hit_at_5_threshold),
     ]
     results = [
-        ThresholdResult(name=name, value=value, threshold=threshold, passed=value >= threshold)
-        for name, value, threshold in min_checks
+        ThresholdResult(
+            name=name,
+            value=metrics.get(name, 0.0),
+            threshold=threshold,
+            passed=metrics.get(name, 0.0) >= threshold,
+        )
+        for name, threshold in min_checks
     ]
 
     # Max-based gate: stale legacy chunks must not appear in retrieval failures.

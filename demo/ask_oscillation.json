@@ -1,11 +1,11 @@
 {
-    "answer": "Summary\nThe inference worker deployment in the `ml-serving` namespace oscillated between 2 and 20 replicas for approximately four hours during peak inference traffic, causing autoscaling events to fire every 2-3 minutes and resulting in pod churn, increased cold-start latency, and elevated error rates.\n\nEvidence\n- The `inference-worker` Deployment in the `ml-serving` namespace oscillated between 2 and 20 replicas for approximately four hours during peak inference traffic [S2]\n- Autoscaling events fired every 2-3 minutes, causing pod churn, increased cold-start latency, and elevated error rates [S2]\n\nLikely causes\nThe retrieved sources do not provide specific information about the root cause of the oscillation. [S4] mentions that if replicas oscillate, reduce polling interval and lower activation threshold aggressively, but this is a remediation recommendation rather than a cause.\n\nRecommended next checks\nThe retrieved sources do not specify any recommended next checks to diagnose the root cause of the oscillation.\n\nUncertainty\nThe retrieved sources do not provide the specific root cause of the oscillation. We know what happened (oscillation between 2 and 20 replicas) and the effects (pod churn, increased cold-start latency, elevated error rates), but the exact cause of the oscillation is not documented in the provided sources.",
+    "answer": "Summary\nThe inference worker deployment oscillated between 2 and 20 replicas due to two configuration issues: an unstable raw queue-depth metric with a trigger threshold of 5 messages per replica, and a short scale-down stabilization period of 60 seconds.\n\nEvidence\n- The `inference-worker` Deployment in the `ml-serving` namespace oscillated between 2 and 20 replicas for approximately four hours during peak inference traffic [S1]\n- The root cause was two configuration issues: unstable queue-depth metric (raw metric with no smoothing) and short scale-down stabilization period (60 seconds) [S2]\n- The trigger threshold was initially 5 messages per replica (before remediation) and was increased to 8 messages per replica after remediation [S4]\n- The scale-down stabilization period was set to 300s (5 minutes) in the corrected configuration [S4]\n\nLikely causes\n1. Unstable queue-depth metric: The `inference_queue_depth` Prometheus metric was raw (no smoothing), so brief bursts above 100 messages triggered the maximum of 20 replicas, even though sustained queue depth rarely exceeded 30 (6 replicas) [S2]\n2. Short scale-down stabilization period: `scaleDown.stabilizationWindowSeconds` was set to 60 seconds, causing scale-down recommendations to be applied almost immediately after the queue appeared empty, but delayed metric reporting meant work was still arriving [S2]\n\nRecommended next checks\n- Verify current `scaleDown.stabilizationWindowSeconds` configuration to ensure it's set to 300s (as per remediation) [S4]\n- Confirm whether the `inference_queue_depth` metric is being smoothed (as the corrected configuration uses \"smoothed `inference_queue_depth:avg5m`\") [S4]\n\nUncertainty\nThe sources do not provide specific details about the exact timing of when the oscillation started and ended, or the exact traffic patterns that caused the oscillation.",
     "sources": [
         {
             "label": "S1",
             "source": "scaling-postmortem.md",
-            "chunk_number": 1,
-            "score": 0.68596894,
+            "chunk_number": 2,
+            "score": 0.658804,
             "metadata": {
                 "source": "scaling-postmortem.md",
                 "document_type": "postmortem",
@@ -20,8 +20,8 @@
         {
             "label": "S2",
             "source": "scaling-postmortem.md",
-            "chunk_number": 3,
-            "score": 0.6268368,
+            "chunk_number": 4,
+            "score": 0.5575,
             "metadata": {
                 "source": "scaling-postmortem.md",
                 "document_type": "postmortem",
@@ -36,8 +36,8 @@
         {
             "label": "S3",
             "source": "inference-service.md",
-            "chunk_number": 1,
-            "score": 0.49887133,
+            "chunk_number": 7,
+            "score": 0.5349542,
             "metadata": {
                 "source": "inference-service.md",
                 "document_type": "runbook",
@@ -51,33 +51,33 @@
         },
         {
             "label": "S4",
-            "source": "keda-runbook-v1.md",
-            "chunk_number": 4,
-            "score": 0.48967528,
+            "source": "inference-service.md",
+            "chunk_number": 5,
+            "score": 0.47558746,
             "metadata": {
-                "source": "keda-runbook-v1.md",
+                "source": "inference-service.md",
                 "document_type": "runbook",
-                "service": "keda-scaler",
+                "service": "inference-worker",
                 "environment": null,
                 "component": null,
-                "version": "1.0",
-                "status": "deprecated",
+                "version": null,
+                "status": null,
                 "timestamp": null
             }
         },
         {
             "label": "S5",
-            "source": "keda-runbook.md",
+            "source": "distractors/legacy-inference-service.md",
             "chunk_number": 3,
-            "score": 0.48205233,
+            "score": 0.45990112,
             "metadata": {
-                "source": "keda-runbook.md",
+                "source": "distractors/legacy-inference-service.md",
                 "document_type": "runbook",
-                "service": "keda-scaler",
+                "service": "inference-worker",
                 "environment": null,
                 "component": null,
-                "version": "2.0",
-                "status": "current",
+                "version": null,
+                "status": null,
                 "timestamp": null
             }
         }

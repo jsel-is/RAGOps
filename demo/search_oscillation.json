@@ -5,8 +5,8 @@
             "label": "S1",
             "source": "distractors/k8s-deployment-guide.md",
             "chunk_number": 2,
-            "score": 0.6138104,
-            "text": "## Replica Count\n\nSet `spec.replicas` in Deployment manifests. Autoscalers override static replica counts.",
+            "score": 0.5099639,
+            "text": "# Generic Kubernetes Deployment Guide\n\n## Replica Count\n\nSet `spec.replicas` in Deployment manifests. Autoscalers override static replica counts.",
             "metadata": {
                 "source": "distractors/k8s-deployment-guide.md",
                 "document_type": "runbook",
@@ -20,27 +20,10 @@
         },
         {
             "label": "S2",
-            "source": "keda-runbook.md",
-            "chunk_number": 4,
-            "score": 0.5863167,
-            "text": "### Symptoms\n\n- Deployment replicas oscillate between minimum and maximum values (e.g., 2 and 20)\n- HPA or ScaledObject events show frequent scale-up and scale-down cycles\n- Queue depth or custom metrics spike briefly then return to baseline",
-            "metadata": {
-                "source": "keda-runbook.md",
-                "document_type": "runbook",
-                "service": "keda-scaler",
-                "environment": null,
-                "component": null,
-                "version": "2.0",
-                "status": "current",
-                "timestamp": null
-            }
-        },
-        {
-            "label": "S3",
             "source": "inference-service.md",
-            "chunk_number": 8,
-            "score": 0.5672882,
-            "text": "## Deployment Manifest\n\nMinimum replica count is enforced in the Deployment spec:\n\n```yaml\nspec:\n  replicas: 2  # minimum; KEDA manages scaling above this\n```",
+            "chunk_number": 7,
+            "score": 0.4576411,
+            "text": "# Inference Worker Service Documentation\n\n## Deployment Manifest\n\n`spec.replicas` only sets the initial size. The minimum is enforced by `minReplicaCount` in the ScaledObject, and the HPA that KEDA creates manages the replica count after that:\n\n```yaml\nspec:\n  replicas: 2  # initial size only\n```",
             "metadata": {
                 "source": "inference-service.md",
                 "document_type": "runbook",
@@ -53,14 +36,31 @@
             }
         },
         {
-            "label": "S4",
-            "source": "distractors/gke-node-autoscaling.md",
+            "label": "S3",
+            "source": "scaling-postmortem.md",
             "chunk_number": 2,
-            "score": 0.53365195,
-            "text": "## What Happened\n\nGKE cluster autoscaler added nodes while application replicas oscillated between 2 and 20.",
+            "score": 0.4470479,
+            "text": "# Postmortem: Inference Worker Replica Oscillation\n\n## What Happened\n\nThe `inference-worker` Deployment in the `ml-serving` namespace oscillated between **2 and 20 replicas** for approximately four hours during peak inference traffic. Autoscaling events fired every 2\u20133 minutes, causing pod churn, increased cold-start latency, and elevated error rates on the inference API.",
             "metadata": {
-                "source": "distractors/gke-node-autoscaling.md",
-                "document_type": "runbook",
+                "source": "scaling-postmortem.md",
+                "document_type": "postmortem",
+                "service": null,
+                "environment": null,
+                "component": null,
+                "version": null,
+                "status": null,
+                "timestamp": null
+            }
+        },
+        {
+            "label": "S4",
+            "source": "scaling-postmortem.md",
+            "chunk_number": 4,
+            "score": 0.44016838,
+            "text": "# Postmortem: Inference Worker Replica Oscillation\n\n## Root Cause\n\nTwo configuration issues combined to cause oscillation:\n\n1. **Unstable queue-depth metric** \u2014 The `inference_queue_depth` Prometheus metric was raw (no smoothing). The trigger `threshold` was 5 messages per replica, so brief bursts above 100 messages requested the maximum of 20 replicas, even though sustained queue depth rarely exceeded 30 (6 replicas).\n\n2. **Short scale-down stabilization period** \u2014 `scaleDown.stabilizationWindowSeconds` was set to **60 seconds**. Scale-down recommendations were applied almost immediately after the queue appeared empty, but delayed metric reporting meant work was still arriving.",
+            "metadata": {
+                "source": "scaling-postmortem.md",
+                "document_type": "postmortem",
                 "service": null,
                 "environment": null,
                 "component": null,
@@ -71,18 +71,18 @@
         },
         {
             "label": "S5",
-            "source": "keda-runbook-v1.md",
-            "chunk_number": 4,
-            "score": 0.4990934,
-            "text": "## Replica Oscillation\n\nIf replicas oscillate, reduce polling interval and lower activation threshold aggressively.",
+            "source": "keda-runbook.md",
+            "chunk_number": 2,
+            "score": 0.4119076,
+            "text": "# KEDA Autoscaling Runbook\n## Replica Oscillation\n\n### Symptoms\n\n- Deployment replicas oscillate between minimum and maximum values (e.g., 2 and 20)\n- HPA or ScaledObject events show frequent scale-up and scale-down cycles\n- Queue depth or custom metrics spike briefly then return to baseline",
             "metadata": {
-                "source": "keda-runbook-v1.md",
+                "source": "keda-runbook.md",
                 "document_type": "runbook",
                 "service": "keda-scaler",
                 "environment": null,
                 "component": null,
-                "version": "1.0",
-                "status": "deprecated",
+                "version": "2.0",
+                "status": "current",
                 "timestamp": null
             }
         }

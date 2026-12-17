@@ -49,14 +49,11 @@ class Settings(BaseSettings):
     chunk_max_chars: int = Field(default=1500, alias="CHUNK_MAX_CHARS")
     chunk_overlap_chars: int = Field(default=200, alias="CHUNK_OVERLAP_CHARS")
 
-    # Evaluation thresholds
-    eval_hit_rate_at_5_threshold: float = Field(default=0.70, alias="HIT_RATE_AT_5_THRESHOLD")
-    eval_hit_rate_at_1_threshold: float = Field(default=0.10, alias="HIT_RATE_AT_1_THRESHOLD")
-    eval_recall_at_5_threshold: float = Field(default=0.70, alias="RECALL_AT_5_THRESHOLD")
-    eval_mrr_threshold: float = Field(default=0.50, alias="MRR_THRESHOLD")
-    eval_answerable_chunk_hit_at_5_threshold: float = Field(
-        default=0.70, alias="ANSWERABLE_CHUNK_HIT_AT_5_THRESHOLD"
-    )
+    # Evaluation thresholds (answerable questions only)
+    eval_source_hit_at_1_threshold: float = Field(default=0.70, alias="SOURCE_HIT_AT_1_THRESHOLD")
+    eval_source_hit_at_5_threshold: float = Field(default=0.90, alias="SOURCE_HIT_AT_5_THRESHOLD")
+    eval_source_mrr_threshold: float = Field(default=0.80, alias="SOURCE_MRR_THRESHOLD")
+    eval_chunk_hit_at_5_threshold: float = Field(default=0.75, alias="CHUNK_HIT_AT_5_THRESHOLD")
     eval_max_stale_chunk_failures: float = Field(default=0.0, alias="MAX_STALE_CHUNK_FAILURES")
 
     # Logging

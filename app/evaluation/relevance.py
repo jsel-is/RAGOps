@@ -37,16 +37,6 @@ def is_chunk_relevant(question: EvaluationQuestion, chunk: DocumentChunk) -> boo
     return False
 
 
-def chunk_relevance_grade(question: EvaluationQuestion, chunk: DocumentChunk) -> int:
-    logical_id = chunk.logical_id
-    for key, grade in question.relevance.items():
-        if is_chunk_id_match(key, logical_id):
-            return grade
-    if is_chunk_relevant(question, chunk):
-        return 1
-    return 0
-
-
 def first_relevant_rank(question: EvaluationQuestion, results: list[RetrievedChunk]) -> int | None:
     for rank, result in enumerate(results, start=1):
         if is_chunk_relevant(question, result.chunk):

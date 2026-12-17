@@ -126,7 +126,7 @@ set +e
   export OLLAMA_URL="${OLLAMA_URL:-http://localhost:11434}"
   export OLLAMA_MODEL="$OLLAMA_MODEL"
   "$PYTHON" -m app.evaluation.runner
-) 2>&1 | tee "$DEMO_DIR/evaluation_report.txt"
+) | tee "$DEMO_DIR/evaluation_report.txt"
 eval_exit=$?
 set -e
 if [ "$eval_exit" -ne 0 ]; then

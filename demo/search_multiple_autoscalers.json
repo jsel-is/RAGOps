@@ -4,9 +4,9 @@
         {
             "label": "S1",
             "source": "keda-runbook.md",
-            "chunk_number": 12,
-            "score": 0.5338541,
-            "text": "## Multiple Autoscalers\n\nNever run HPA and KEDA ScaledObject on the same Deployment. KEDA can manage HPA internally via `scaleTargetRef`, but an external HPA creates race conditions.",
+            "chunk_number": 9,
+            "score": 0.48981196,
+            "text": "# KEDA Autoscaling Runbook\n\n## Multiple Autoscalers\n\nNever run HPA and KEDA ScaledObject on the same Deployment. KEDA creates and manages its own HPA for each ScaledObject, so a second HPA makes conflicting scaling decisions.",
             "metadata": {
                 "source": "keda-runbook.md",
                 "document_type": "runbook",
@@ -20,12 +20,12 @@
         },
         {
             "label": "S2",
-            "source": "distractors/cpu-hpa-runbook.md",
-            "chunk_number": 2,
-            "score": 0.48534292,
-            "text": "## Overview\n\nHorizontal Pod Autoscaler on CPU utilization for generic workloads.",
+            "source": "distractors/ecs-autoscaling.md",
+            "chunk_number": 3,
+            "score": 0.4784007,
+            "text": "# ECS Service Autoscaling Notes\n\n## Scaling Policy\n\nScale out when CPU exceeds 70% for 2 minutes. This differs from Kubernetes KEDA queue-based scaling.",
             "metadata": {
-                "source": "distractors/cpu-hpa-runbook.md",
+                "source": "distractors/ecs-autoscaling.md",
                 "document_type": "runbook",
                 "service": null,
                 "environment": null,
@@ -37,18 +37,18 @@
         },
         {
             "label": "S3",
-            "source": "keda-runbook.md",
+            "source": "distractors/gke-node-autoscaling.md",
             "chunk_number": 2,
-            "score": 0.48473355,
-            "text": "## Overview\n\nThis runbook covers common KEDA (Kubernetes Event-driven Autoscaling) issues in production inference workloads.",
+            "score": 0.44655466,
+            "text": "# GKE Autoscaling Incident\n\n## What Happened\n\nGKE cluster autoscaler added nodes while application replicas oscillated between 2 and 20.",
             "metadata": {
-                "source": "keda-runbook.md",
+                "source": "distractors/gke-node-autoscaling.md",
                 "document_type": "runbook",
-                "service": "keda-scaler",
+                "service": null,
                 "environment": null,
                 "component": null,
-                "version": "2.0",
-                "status": "current",
+                "version": null,
+                "status": null,
                 "timestamp": null
             }
         },
@@ -56,8 +56,8 @@
             "label": "S4",
             "source": "distractors/ecs-autoscaling.md",
             "chunk_number": 2,
-            "score": 0.46260738,
-            "text": "## Overview\n\nAmazon ECS autoscaling uses target tracking on CPU for inference tasks.",
+            "score": 0.45684445,
+            "text": "# ECS Service Autoscaling Notes\n\n## Overview\n\nAmazon ECS autoscaling uses target tracking on CPU for inference tasks.",
             "metadata": {
                 "source": "distractors/ecs-autoscaling.md",
                 "document_type": "runbook",
@@ -72,9 +72,9 @@
         {
             "label": "S5",
             "source": "distractors/gke-node-autoscaling.md",
-            "chunk_number": 2,
-            "score": 0.43440366,
-            "text": "## What Happened\n\nGKE cluster autoscaler added nodes while application replicas oscillated between 2 and 20.",
+            "chunk_number": 4,
+            "score": 0.43828923,
+            "text": "# GKE Autoscaling Incident\n\n## Remediation\n\nTuned cluster autoscaler thresholds. Application used CPU HPA, not KEDA.",
             "metadata": {
                 "source": "distractors/gke-node-autoscaling.md",
                 "document_type": "runbook",

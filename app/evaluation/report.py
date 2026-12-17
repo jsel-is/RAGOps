@@ -5,11 +5,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from app.config import Settings
-from app.evaluation.answerability import (
-    answerability_accuracy,
-    empty_retrieval_rate,
-    false_evidence_rate,
-)
+from app.evaluation.answerability import empty_retrieval_rate
 from app.evaluation.dataset import EvaluationQuestion
 from app.evaluation.error_analysis import analyze_failures, format_error_analysis_section
 from app.evaluation.metrics import (
@@ -20,7 +16,6 @@ from app.evaluation.metrics import (
     ndcg_at_k,
     precision_at_k,
     recall_at_k,
-    unique_source_recall_at_k,
 )
 from app.evaluation.relevance import (
     first_relevant_rank,
@@ -106,38 +101,38 @@ def aggregate_metrics(
     results_per_question: list[list[RetrievedChunk]],
     k: int,
 ) -> dict[str, float]:
-    answerable = [
+    """Compute retrieval metrics.
+
+    Relevance metrics cover answerable questions only: unanswerable ones have no
+    relevant documents, so including them would count as guaranteed misses.
+    """
+    pairs = [
         (question, results)
         for question, results in zip(questions, results_per_question, strict=True)
         if question.answerable
     ]
-    answerable_questions = [question for question, _ in answerable]
-    answerable_results = [results for _, results in answerable]
+    answerable = [question for question, _ in pairs]
+    retrieved = [results for _, results in pairs]
+
+    metrics: dict[str, float] = {}
+    for level, chunk_level in (("source", False), ("chunk", True)):
+        metrics[f"{level}_hit_rate_at_1"] = hit_rate_at_k(answerable, retrieved, 1, chunk_level)
+        metrics[f"{level}_hit_rate_at_5"] = hit_rate_at_k(answerable, retrieved, k, chunk_level)
+        metrics[f"{level}_recall_at_5"] = recall_at_k(answerable, retrieved, k, chunk_level)
+        metrics[f"{level}_precision_at_5"] = precision_at_k(answerable, retrieved, k, chunk_level)
+        metrics[f"{level}_mrr"] = mean_reciprocal_rank(answerable, retrieved, chunk_level)
 
     return {
-        "hit_rate_at_1": hit_rate_at_k(questions, results_per_question, 1, chunk_level=True),
-        "hit_rate_at_5": hit_rate_at_k(questions, results_per_question, k, chunk_level=False),
-        "chunk_hit_rate_at_5": hit_rate_at_k(questions, results_per_question, k, chunk_level=True),
-        "answerable_chunk_hit_rate_at_5": hit_rate_at_k(
-            answerable_questions, answerable_results, k, chunk_level=True
+        **metrics,
+        "ndcg_at_5": ndcg_at_k(answerable, retrieved, k),
+        "avg_unique_sources_at_5": average_unique_sources(retrieved, k),
+        "avg_max_source_concentration_at_5": average_max_source_concentration(retrieved, k),
+        "answerable_empty_retrieval_rate": empty_retrieval_rate(
+            questions, results_per_question, answerable=True
         ),
-        "recall_at_5": recall_at_k(questions, results_per_question, k, chunk_level=False),
-        "chunk_recall_at_5": recall_at_k(questions, results_per_question, k, chunk_level=True),
-        "precision_at_5": precision_at_k(questions, results_per_question, k, chunk_level=False),
-        "chunk_precision_at_5": precision_at_k(
-            questions, results_per_question, k, chunk_level=True
+        "unanswerable_empty_retrieval_rate": empty_retrieval_rate(
+            questions, results_per_question, answerable=False
         ),
-        "mrr": mean_reciprocal_rank(questions, results_per_question, chunk_level=False),
-        "chunk_mrr": mean_reciprocal_rank(questions, results_per_question, chunk_level=True),
-        "ndcg_at_5": ndcg_at_k(questions, results_per_question, k),
-        "unique_source_recall_at_5": unique_source_recall_at_k(questions, results_per_question, k),
-        "avg_unique_sources_at_5": average_unique_sources(results_per_question, k),
-        "avg_max_source_concentration_at_5": average_max_source_concentration(
-            results_per_question, k
-        ),
-        "answerability_accuracy": answerability_accuracy(questions, results_per_question),
-        "false_evidence_rate": false_evidence_rate(questions, results_per_question),
-        "empty_retrieval_rate": empty_retrieval_rate(results_per_question),
     }
 
 
@@ -169,12 +164,8 @@ def build_evaluation_report(
             "retrieval_candidate_k": settings.retrieval_candidate_k,
             "max_chunks_per_source": settings.max_chunks_per_source,
             "minimum_similarity_score": settings.minimum_similarity_score,
-            "thresholds": {
-                "hit_rate_at_1": settings.eval_hit_rate_at_1_threshold,
-                "hit_rate_at_5": settings.eval_hit_rate_at_5_threshold,
-                "recall_at_5": settings.eval_recall_at_5_threshold,
-                "mrr": settings.eval_mrr_threshold,
-            },
+            "answerable_questions": sum(1 for question in questions if question.answerable),
+            "unanswerable_questions": sum(1 for q in questions if not q.answerable),
         },
         "aggregate_metrics": metrics,
         "error_analysis": error_analysis,
@@ -220,34 +211,38 @@ def format_text_report(report: dict[str, Any]) -> str:
         lines.append("")
 
     lines.append("=" * 60)
-    lines.append("Source-level metrics")
-    lines.append(f"  Hit Rate@1:  {metrics['hit_rate_at_1']:.3f}")
-    lines.append(f"  Hit Rate@5:  {metrics['hit_rate_at_5']:.3f}")
-    lines.append(f"  Recall@5:    {metrics['recall_at_5']:.3f}")
-    lines.append(f"  Precision@5: {metrics['precision_at_5']:.3f}")
-    lines.append(f"  MRR:         {metrics['mrr']:.3f}")
-
-    lines.append("Chunk-level metrics")
-    lines.append(f"  Hit Rate@5:  {metrics['chunk_hit_rate_at_5']:.3f}")
-    lines.append(f"  Answerable Hit Rate@5: {metrics['answerable_chunk_hit_rate_at_5']:.3f}")
-    lines.append(f"  Recall@5:    {metrics['chunk_recall_at_5']:.3f}")
-    lines.append(f"  Precision@5: {metrics['chunk_precision_at_5']:.3f}")
-    lines.append(f"  MRR:         {metrics['chunk_mrr']:.3f}")
+    lines.append(
+        f"Relevance metrics cover the {config['answerable_questions']} answerable questions"
+    )
+    for level, label in (
+        ("source", "Source-level (right file)"),
+        ("chunk", "Chunk-level (right section)"),
+    ):
+        lines.append(f"{label} metrics")
+        lines.append(f"  Hit Rate@1:  {metrics[f'{level}_hit_rate_at_1']:.3f}")
+        lines.append(f"  Hit Rate@5:  {metrics[f'{level}_hit_rate_at_5']:.3f}")
+        lines.append(f"  Recall@5:    {metrics[f'{level}_recall_at_5']:.3f}")
+        lines.append(f"  Precision@5: {metrics[f'{level}_precision_at_5']:.3f}")
+        lines.append(f"  MRR:         {metrics[f'{level}_mrr']:.3f}")
 
     lines.append("Ranking metrics")
     lines.append(f"  nDCG@5:      {metrics['ndcg_at_5']:.3f}")
 
     lines.append("Diversity metrics")
-    lines.append(f"  Unique-source Recall@5: {metrics['unique_source_recall_at_5']:.3f}")
     lines.append(f"  Avg unique sources@5:   {metrics['avg_unique_sources_at_5']:.3f}")
     lines.append(
         f"  Avg max source concentration@5: {metrics['avg_max_source_concentration_at_5']:.3f}"
     )
 
-    lines.append("Answerability metrics")
-    lines.append(f"  Answerability accuracy: {metrics['answerability_accuracy']:.3f}")
-    lines.append(f"  False evidence rate:    {metrics['false_evidence_rate']:.3f}")
-    lines.append(f"  Empty retrieval rate:   {metrics['empty_retrieval_rate']:.3f}")
+    lines.append("Empty retrieval (no chunk above the minimum score)")
+    lines.append(
+        f"  Answerable questions (lower is better):    "
+        f"{metrics['answerable_empty_retrieval_rate']:.3f}"
+    )
+    lines.append(
+        f"  Unanswerable questions (higher is better): "
+        f"{metrics['unanswerable_empty_retrieval_rate']:.3f}"
+    )
 
     if "error_analysis" in report:
         lines.append("")
