@@ -1,0 +1,54 @@
+name: Nightly LLM check
+
+# Asks a real LLM a few questions through the full stack. Kept out of pull
+# requests because generation is slow on CPU and its wording is not repeatable.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *" # 03:17 UTC; GitHub is often late on the hour
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+env:
+  OLLAMA_IMAGE: ollama/ollama:0.40.23
+  OLLAMA_MODEL: qwen3:4b
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start Ollama and pull the model
+        run: |
+          docker run --detach --name ollama --publish 11434:11434 "$OLLAMA_IMAGE"
+          timeout 60 bash -c 'until docker exec ollama ollama list >/dev/null 2>&1; do sleep 1; done'
+          docker exec ollama ollama pull "$OLLAMA_MODEL"
+
+      - name: Start the stack
+        run: |
+          cp .env.example .env
+          # Runners have no GPU, so one answer can take many minutes (default limit: 120 seconds).
+          printf '\nOLLAMA_MODEL=%s\nOLLAMA_TIMEOUT_SECONDS=1800\n' "$OLLAMA_MODEL" >> .env
+          docker compose up --build --detach --wait --wait-timeout 300
+
+      - name: Ingest documents
+        run: |
+          curl --fail-with-body -sS -X POST localhost:8000/ingest \
+            -H 'Content-Type: application/json' -d '{"force": true}'
+
+      - name: Ask questions
+        shell: bash # enables pipefail, so a failing script fails the step
+        run: ./scripts/smoke_ask.sh | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          docker compose logs
+          docker logs ollama --tail 100
