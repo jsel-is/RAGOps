@@ -3,10 +3,13 @@
 from pathlib import Path
 from unittest.mock import MagicMock
 
+import numpy as np
 import pytest
+from qdrant_client import QdrantClient
 
 from app.config import Settings
 from app.ingestion.service import IngestionService
+from app.retrieval.qdrant_store import QdrantStore
 
 
 @pytest.fixture
@@ -71,3 +74,23 @@ def test_ingest_force_reprocesses(
     _, created, _, _ = service.ingest_directory(force=True)
     assert created >= 1
     mock_store.upsert_chunks.assert_called_once()
+
+
+def test_force_ingest_works_on_fresh_database(documents_dir: Path) -> None:
+    """force=True deletes old chunks first, which must not fail with no collection."""
+    settings = Settings(DOCUMENTS_PATH=documents_dir)
+    embedding = MagicMock(dimension=3)
+    embedding.embed_query.return_value = np.array([1.0, 0.0, 0.0], dtype=np.float32)
+    store = QdrantStore(
+        settings=settings,
+        embedding_service=embedding,
+        client=QdrantClient(":memory:"),
+    )
+    service = IngestionService(store=store, settings=settings)
+
+    _, created, _, errors = service.ingest_directory(force=True)
+    assert created == 1
+    assert errors == []
+
+    service.ingest_directory(force=True)
+    assert len(store.get_all_chunk_ids()) == 1

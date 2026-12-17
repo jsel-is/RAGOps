@@ -85,6 +85,8 @@ class IngestionService:
         # On force, drop each document's existing chunks before re-ingesting so
         # superseded sections do not linger alongside the refreshed ones.
         if force:
+            # On a fresh database there is no collection to delete from yet.
+            self._store.ensure_collection()
             for source in sources_seen:
                 self._store.delete_by_source(source)
 
