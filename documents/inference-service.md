@@ -30,11 +30,11 @@ Alert threshold: queue depth > 100 for 5 minutes.
 
 ## KEDA Scaling Configuration
 
-The ScaledObject triggers on `inference_queue_depth` Prometheus metric:
+The ScaledObject triggers on the smoothed `inference_queue_depth:avg5m` Prometheus metric (raw `inference_queue_depth` before remediation):
 
 - **Minimum replicas:** 2 (ensures baseline capacity and HA)
 - **Maximum replicas:** 20
-- **Activation threshold:** 80 (after remediation; was 50)
+- **Trigger threshold:** 8 messages per replica (after remediation; was 5)
 - **Polling interval:** 30s
 - **Scale-down stabilization:** 300s
 
@@ -56,11 +56,11 @@ Alerts:
 
 ## Deployment Manifest
 
-Minimum replica count is enforced in the Deployment spec:
+`spec.replicas` only sets the initial size. The minimum is enforced by `minReplicaCount` in the ScaledObject, and the HPA that KEDA creates manages the replica count after that:
 
 ```yaml
 spec:
-  replicas: 2  # minimum; KEDA manages scaling above this
+  replicas: 2  # initial size only
 ```
 
 ## Operational Notes

@@ -15,7 +15,7 @@ This runbook covers common KEDA (Kubernetes Event-driven Autoscaling) issues in 
 ### Root Causes
 
 1. **Unstable metrics** — Noisy queue-depth or lag metrics cause the scaler to react to transient spikes
-2. **Threshold too sensitive** — Activation threshold is set too low relative to normal traffic variance
+2. **Threshold too sensitive** — The trigger `threshold` (target value per replica) is too low, so small metric changes request many replicas
 3. **Short scale-down stabilization** — `scaleDown.stabilizationWindowSeconds` is too short, allowing rapid scale-down before load stabilizes
 4. **Delayed Prometheus metrics** — Scrape interval or recording rule delay causes stale metric values
 5. **Missing resource requests** — Pods without CPU/memory requests prevent accurate scheduling and can skew scaling decisions
@@ -26,13 +26,13 @@ This runbook covers common KEDA (Kubernetes Event-driven Autoscaling) issues in 
 1. Check ScaledObject status: `kubectl get scaledobject -n <namespace>`
 2. Review KEDA operator logs for scaling events
 3. Plot the trigger metric (queue depth, lag) over the oscillation window
-4. Compare `activationThreshold` vs. normal metric baseline
+4. Compare the metric divided by `threshold` (the replicas requested) with the normal baseline
 5. Verify only one autoscaler targets the workload
 
 ### Remediation
 
 - Increase `scaleDown.stabilizationWindowSeconds` (recommended: 300–600s for batch workloads)
-- Raise activation threshold above normal traffic noise floor
+- Raise the trigger `threshold` so normal traffic variance does not request many extra replicas
 - Apply metric smoothing (moving average recording rules in Prometheus)
 - Ensure pod resource requests are set
 - Remove duplicate HPA if KEDA ScaledObject is active
@@ -51,9 +51,10 @@ When Prometheus scrape intervals are long or recording rules introduce delay, KE
 
 | Parameter | Typical Value | Notes |
 |-----------|---------------|-------|
-| `activationThreshold` | Above noise floor | Should exceed normal variance |
-| `pollingInterval` | 30s | How often KEDA checks metrics |
-| `cooldownPeriod` | 300s | Minimum time between scale events |
+| `threshold` | Sustained load one replica can handle | Target metric value per replica; drives scaling between 1 and N |
+| `activationThreshold` | 0 | Only decides scaling between 0 and 1; ignored when `minReplicaCount` is 1 or more |
+| `pollingInterval` | 30s | How often KEDA checks triggers; between 1 and N the HPA also polls, every 15s by default |
+| `cooldownPeriod` | 300s | Wait before scaling to zero; no effect between 1 and N |
 | `scaleDown.stabilizationWindowSeconds` | 300s | Prevents premature scale-down |
 
 ## Scale-Down Stabilization
@@ -62,7 +63,7 @@ The stabilization window collects scale recommendations over a period and applie
 
 ## Multiple Autoscalers
 
-Never run HPA and KEDA ScaledObject on the same Deployment. KEDA can manage HPA internally via `scaleTargetRef`, but an external HPA creates race conditions.
+Never run HPA and KEDA ScaledObject on the same Deployment. KEDA creates and manages its own HPA for each ScaledObject, so a second HPA makes conflicting scaling decisions.
 
 ## Missing Resource Requests
 

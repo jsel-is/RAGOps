@@ -12,11 +12,11 @@ Use `scaleDown.stabilizationWindowSeconds` of **60 seconds** for fast scale-down
 
 ## Replica Oscillation
 
-If replicas oscillate, reduce polling interval and lower activation threshold aggressively.
+If replicas oscillate, reduce polling interval and lower the trigger `threshold` aggressively.
 
 ## Threshold Configuration
 
 | Parameter | Value |
 |-----------|-------|
-| `activationThreshold` | 30 |
+| `threshold` | 3 |
 | `scaleDown.stabilizationWindowSeconds` | 60s |

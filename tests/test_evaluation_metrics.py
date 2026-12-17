@@ -116,6 +116,20 @@ def test_ndcg_no_relevant_items() -> None:
     assert ndcg_at_k([question], results, k=1) == 0.0
 
 
+def test_ndcg_penalizes_missing_relevant_chunk() -> None:
+    question = EvaluationQuestion(
+        id="q1", question="q", relevant_sources=["a.md"], relevance={"a.md#high": 3, "b.md#low": 1}
+    )
+    question_results = [_result("b.md", "b.md#low", 1)]
+    assert ndcg_at_k([question], [question_results], k=2) < 0.5
+
+
+def test_ndcg_credits_each_label_once() -> None:
+    question = EvaluationQuestion(id="q1", question="q", relevant_chunk_ids=["a.md#x"])
+    results = [[_result("a.md", "a.md#x-part1", 1), _result("a.md", "a.md#x-part2", 2)]]
+    assert ndcg_at_k([question], results, k=2) == 1.0
+
+
 def test_recall_at_k_chunk_level() -> None:
     question = EvaluationQuestion(
         id="q1",

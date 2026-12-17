@@ -68,6 +68,9 @@ jobs:
             -o search.json
           jq -e '[.results[].text | contains("## Root Cause")] | any' search.json
 
+      - name: Retrieval quality gate
+        run: docker compose exec -T ragops python -m app.evaluation.runner
+
       - name: Show logs on failure
         if: failure()
         run: docker compose logs

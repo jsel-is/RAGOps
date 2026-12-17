@@ -124,8 +124,8 @@
     ]
   },
   {
-    "id": "activation-threshold-before-001",
-    "question": "What was the activation threshold before remediation?",
+    "id": "threshold-before-001",
+    "question": "What was the KEDA trigger threshold before remediation?",
     "answerable": true,
     "relevant_sources": [
       "scaling-postmortem.md"
@@ -134,7 +134,7 @@
       "scaling-postmortem.md#root-cause"
     ],
     "required_facts": [
-      "50"
+      "5"
     ]
   },
   {
@@ -423,7 +423,7 @@
   },
   {
     "id": "post-remediation-threshold-001",
-    "question": "What activation threshold is configured after remediation?",
+    "question": "What KEDA trigger threshold is configured after remediation?",
     "answerable": true,
     "relevant_sources": [
       "inference-service.md"
@@ -432,7 +432,7 @@
       "inference-service.md#keda-scaling-configuration"
     ],
     "required_facts": [
-      "80"
+      "8"
     ]
   },
   {
@@ -537,7 +537,7 @@
   },
   {
     "id": "unanswerable-future-001",
-    "question": "What activation threshold will be used after the next quarterly review?",
+    "question": "What KEDA trigger threshold will be used after the next quarterly review?",
     "answerable": false,
     "relevant_sources": [],
     "relevant_chunk_ids": [],
