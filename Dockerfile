@@ -7,10 +7,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     && rm -rf /var/lib/apt/lists/*
 
-COPY pyproject.toml ./
-RUN pip install --no-cache-dir ".[dev]"
+# CPU-only torch: the default Linux build pulls in several GB of CUDA libraries.
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
 
+# The package build needs README.md (pyproject "readme") and app/ (wheel contents).
+COPY pyproject.toml README.md ./
 COPY app/ ./app/
+RUN pip install --no-cache-dir .
+
 COPY documents/ ./documents/
 COPY evaluation_data/ ./evaluation_data/
 

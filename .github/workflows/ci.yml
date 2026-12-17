@@ -42,3 +42,32 @@ jobs:
       - name: Test
         if: ${{ !cancelled() }}
         run: make test
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start the stack
+        run: |
+          cp .env.example .env
+          docker compose up --build --detach --wait --wait-timeout 300
+
+      - name: Ingest into a fresh database
+        run: |
+          curl --fail-with-body -sS -X POST localhost:8000/ingest \
+            -H 'Content-Type: application/json' -d '{"force": true}' | tee ingest.json
+          jq -e '.chunks_created > 0 and (.errors | length) == 0' ingest.json
+
+      - name: Search finds the root cause
+        run: |
+          curl --fail-with-body -sS -X POST localhost:8000/search \
+            -H 'Content-Type: application/json' \
+            -d '{"query": "Why did the inference worker oscillate between 2 and 20 replicas?"}' \
+            -o search.json
+          jq -e '[.results[].text | contains("## Root Cause")] | any' search.json
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs

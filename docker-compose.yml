@@ -21,6 +21,9 @@ services:
       - .env
     environment:
       QDRANT_URL: http://qdrant:6333
+      # Ollama runs on the host; "localhost" here would be this container.
+      # On Linux, start it with OLLAMA_HOST=0.0.0.0 so containers can reach it.
+      OLLAMA_URL: ${OLLAMA_DOCKER_URL:-http://host.docker.internal:11434}
       DOCUMENTS_PATH: /app/documents
     volumes:
       - ./documents:/app/documents:ro
