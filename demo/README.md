@@ -8,7 +8,7 @@ Results of a real run. `make demo` regenerates everything except `answer_evaluat
 | `health.json`, `ingest_response.json` | API status and ingestion summary |
 | `search_*.json` | Retrieval results |
 | `ask_*.json` | Answers with their sources |
-| `evaluation_report.txt` | Retrieval metrics and every question's results |
+| `evaluation_report.txt`, `evaluation_report.json` | Retrieval metrics and every question's results |
 | `answer_evaluation.json` | Missing-evidence metrics and every generated answer |
 
 The main [README](../README.md#evaluation) explains the results.

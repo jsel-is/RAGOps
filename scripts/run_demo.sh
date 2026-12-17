@@ -125,7 +125,7 @@ set +e
   export QDRANT_URL="${QDRANT_URL:-http://localhost:6333}"
   export OLLAMA_URL="${OLLAMA_URL:-http://localhost:11434}"
   export OLLAMA_MODEL="$OLLAMA_MODEL"
-  "$PYTHON" -m app.evaluation.runner
+  "$PYTHON" -m app.evaluation.runner --output-json "$DEMO_DIR/evaluation_report.json"
 ) | tee "$DEMO_DIR/evaluation_report.txt"
 eval_exit=$?
 set -e

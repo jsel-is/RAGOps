@@ -1,0 +1,2976 @@
+{
+  "timestamp": "2026-12-17T12:19:38.791530+00:00",
+  "configuration": {
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "collection_name": "ragops_documents",
+    "retrieval_top_k": 5,
+    "retrieval_candidate_k": 20,
+    "max_chunks_per_source": 2,
+    "minimum_similarity_score": 0.3,
+    "answerable_questions": 43,
+    "unanswerable_questions": 10
+  },
+  "aggregate_metrics": {
+    "source_hit_rate_at_1": 0.7674418604651163,
+    "source_hit_rate_at_5": 0.9534883720930233,
+    "source_recall_at_5": 0.9302325581395349,
+    "source_precision_at_5": 0.3558139534883721,
+    "source_mrr": 0.8387596899224807,
+    "chunk_hit_rate_at_1": 0.5581395348837209,
+    "chunk_hit_rate_at_5": 0.7906976744186046,
+    "chunk_recall_at_5": 0.7170542635658914,
+    "chunk_precision_at_5": 0.1949612403100775,
+    "chunk_mrr": 0.645736434108527,
+    "ndcg_at_5": 0.6417785968978792,
+    "avg_unique_sources_at_5": 3.302325581395349,
+    "avg_max_source_concentration_at_5": 0.4286821705426357,
+    "answerable_empty_retrieval_rate": 0.0,
+    "unanswerable_empty_retrieval_rate": 0.1,
+    "stale_chunk_failures": 0.0
+  },
+  "error_analysis": {
+    "total_answerable": 43,
+    "correct": 34,
+    "failure_counts": {
+      "wrong_section": 7,
+      "wrong_source": 2,
+      "version_confusion": 0,
+      "stale_chunk_id": 0,
+      "empty_retrieval": 0
+    },
+    "failure_rate": 0.20930232558139536,
+    "dominant_failure": "wrong_section",
+    "failures": [
+      {
+        "question_id": "min-replicas-001",
+        "failure_mode": "wrong_section",
+        "top_retrieved_source": "inference-service.md",
+        "top_retrieved_logical_id": "inference-service.md#deployment-manifest",
+        "notes": "Correct file in top-5 but wrong section ranked first (source rank 1, chunk rank -)."
+      },
+      {
+        "question_id": "scaling-mechanism-001",
+        "failure_mode": "wrong_section",
+        "top_retrieved_source": "inference-service.md",
+        "top_retrieved_logical_id": "inference-service.md#overview",
+        "notes": "Correct file in top-5 but wrong section ranked first (source rank 1, chunk rank -)."
+      },
+      {
+        "question_id": "threshold-before-001",
+        "failure_mode": "wrong_source",
+        "top_retrieved_source": "keda-runbook.md",
+        "top_retrieved_logical_id": "keda-runbook.md#threshold-configuration",
+        "notes": "No expected source document in top-k."
+      },
+      {
+        "question_id": "max-replicas-001",
+        "failure_mode": "wrong_section",
+        "top_retrieved_source": "inference-service.md",
+        "top_retrieved_logical_id": "inference-service.md#deployment-manifest",
+        "notes": "Correct file in top-5 but wrong section ranked first (source rank 1, chunk rank -)."
+      },
+      {
+        "question_id": "similar-incident-001",
+        "failure_mode": "wrong_section",
+        "top_retrieved_source": "scaling-postmortem.md",
+        "top_retrieved_logical_id": "scaling-postmortem.md#evidence",
+        "notes": "Correct file in top-5 but wrong section ranked first (source rank 1, chunk rank -)."
+      },
+      {
+        "question_id": "high-queue-runbook-001",
+        "failure_mode": "wrong_section",
+        "top_retrieved_source": "distractors/legacy-inference-service.md",
+        "top_retrieved_logical_id": "distractors/legacy-inference-service.md#queue-depth",
+        "notes": "Correct file in top-5 but wrong section ranked first (source rank 5, chunk rank -)."
+      },
+      {
+        "question_id": "paraphrase-oscillation-001",
+        "failure_mode": "wrong_source",
+        "top_retrieved_source": "scaling-postmortem.md",
+        "top_retrieved_logical_id": "scaling-postmortem.md#what-happened",
+        "notes": "No expected source document in top-k."
+      },
+      {
+        "question_id": "distractor-cpu-hpa-001",
+        "failure_mode": "wrong_section",
+        "top_retrieved_source": "inference-service.md",
+        "top_retrieved_logical_id": "inference-service.md#queue-based-processing",
+        "notes": "Correct file in top-5 but wrong section ranked first (source rank 1, chunk rank -)."
+      },
+      {
+        "question_id": "alert-high-queue-001",
+        "failure_mode": "wrong_section",
+        "top_retrieved_source": "distractors/legacy-inference-service.md",
+        "top_retrieved_logical_id": "distractors/legacy-inference-service.md#queue-depth",
+        "notes": "Correct file in top-5 but wrong section ranked first (source rank 2, chunk rank -)."
+      }
+    ]
+  },
+  "threshold_results": [
+    {
+      "name": "source_hit_rate_at_1",
+      "value": 0.7674418604651163,
+      "threshold": 0.7,
+      "passed": true
+    },
+    {
+      "name": "source_hit_rate_at_5",
+      "value": 0.9534883720930233,
+      "threshold": 0.9,
+      "passed": true
+    },
+    {
+      "name": "source_mrr",
+      "value": 0.8387596899224807,
+      "threshold": 0.8,
+      "passed": true
+    },
+    {
+      "name": "chunk_hit_rate_at_5",
+      "value": 0.7906976744186046,
+      "threshold": 0.75,
+      "passed": true
+    },
+    {
+      "name": "stale_chunk_failures",
+      "value": 0.0,
+      "threshold": 0.0,
+      "passed": true
+    }
+  ],
+  "overall_pass": true,
+  "per_query": [
+    {
+      "question_id": "oscillation-root-cause-001",
+      "question": "Why did the inference worker oscillate between 2 and 20 replicas?",
+      "answerable": true,
+      "expected_sources": [
+        "scaling-postmortem.md",
+        "keda-runbook.md"
+      ],
+      "expected_chunks": [
+        "scaling-postmortem.md#root-cause",
+        "keda-runbook.md#root-causes"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#what-happened",
+          "score": 0.658804,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#root-cause",
+          "score": 0.5575,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 3,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#deployment-manifest",
+          "score": 0.5349542,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#keda-scaling-configuration",
+          "score": 0.47558746,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#keda-scaling",
+          "score": 0.45990112,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 2,
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.5,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "incident-remediation-001",
+      "question": "What remediation was applied for the scaling incident?",
+      "answerable": true,
+      "expected_sources": [
+        "scaling-postmortem.md"
+      ],
+      "expected_chunks": [
+        "scaling-postmortem.md#remediation-applied"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#remediation-applied",
+          "score": 0.39294702,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#evidence",
+          "score": 0.44825366,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/gke-node-autoscaling.md",
+          "logical_id": "distractors/gke-node-autoscaling.md#remediation",
+          "score": 0.4031878,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/batch-worker-postmortem.md",
+          "logical_id": "distractors/batch-worker-postmortem.md#remediation",
+          "score": 0.3791126,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#keda-scaling-configuration",
+          "score": 0.350016,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "keda-oscillation-runbook-001",
+      "question": "Which runbook should I follow for KEDA replica oscillation?",
+      "answerable": true,
+      "expected_sources": [
+        "keda-runbook.md"
+      ],
+      "expected_chunks": [
+        "keda-runbook.md#symptoms",
+        "keda-runbook.md#root-causes",
+        "keda-runbook.md#diagnostic-steps",
+        "keda-runbook.md#remediation"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "keda-runbook-v1.md",
+          "logical_id": "keda-runbook-v1.md#replica-oscillation",
+          "score": 0.78166986,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#symptoms",
+          "score": 0.660329,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 3,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#diagnostic-steps",
+          "score": 0.62883425,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 4,
+          "source": "keda-runbook-v1.md",
+          "logical_id": "keda-runbook-v1.md#overview",
+          "score": 0.6259483,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/cpu-hpa-runbook.md",
+          "logical_id": "distractors/cpu-hpa-runbook.md#replica-oscillation",
+          "score": 0.5605669,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 2,
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.5,
+      "precision_at_5": 0.4
+    },
+    {
+      "question_id": "min-replicas-001",
+      "question": "What is the minimum replica count for inference-worker?",
+      "answerable": true,
+      "expected_sources": [
+        "inference-service.md"
+      ],
+      "expected_chunks": [
+        "inference-service.md#keda-scaling-configuration"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#deployment-manifest",
+          "score": 0.64844334,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#components",
+          "score": 0.57519054,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#what-happened",
+          "score": 0.53366363,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#contributing-factors",
+          "score": 0.49787402,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#keda-scaling",
+          "score": 0.506826,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "scaling-mechanism-001",
+      "question": "How is inference-worker scaled?",
+      "answerable": true,
+      "expected_sources": [
+        "inference-service.md"
+      ],
+      "expected_chunks": [
+        "inference-service.md#keda-scaling-configuration"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#overview",
+          "score": 0.60367095,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#operational-notes",
+          "score": 0.59881794,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#overview",
+          "score": 0.5723834,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#what-happened",
+          "score": 0.5437397,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#incident-summary",
+          "score": 0.48142684,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "multiple-autoscalers-001",
+      "question": "What happens when multiple autoscalers control one workload?",
+      "answerable": true,
+      "expected_sources": [
+        "keda-runbook.md"
+      ],
+      "expected_chunks": [
+        "keda-runbook.md#multiple-autoscalers"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#multiple-autoscalers",
+          "score": 0.48981196,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "distractors/ecs-autoscaling.md",
+          "logical_id": "distractors/ecs-autoscaling.md#scaling-policy",
+          "score": 0.4784007,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/gke-node-autoscaling.md",
+          "logical_id": "distractors/gke-node-autoscaling.md#what-happened",
+          "score": 0.44655466,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/ecs-autoscaling.md",
+          "logical_id": "distractors/ecs-autoscaling.md#overview",
+          "score": 0.45684445,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/gke-node-autoscaling.md",
+          "logical_id": "distractors/gke-node-autoscaling.md#remediation",
+          "score": 0.43828923,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "prometheus-metrics-001",
+      "question": "What Prometheus metrics should I monitor for inference-worker?",
+      "answerable": true,
+      "expected_sources": [
+        "inference-service.md"
+      ],
+      "expected_chunks": [
+        "inference-service.md#prometheus-monitoring"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#prometheus-monitoring",
+          "score": 0.72243136,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#architecture",
+          "score": 0.6880288,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/prometheus-basics.md",
+          "logical_id": "distractors/prometheus-basics.md#scrape-intervals",
+          "score": 0.5840485,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/prometheus-basics.md",
+          "logical_id": "distractors/prometheus-basics.md#alerts",
+          "score": 0.5925355,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#contributing-factors",
+          "score": 0.5439253,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "stabilization-importance-001",
+      "question": "Why is scale-down stabilization important for KEDA?",
+      "answerable": true,
+      "expected_sources": [
+        "keda-runbook.md"
+      ],
+      "expected_chunks": [
+        "keda-runbook.md#scale-down-stabilization"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#scale-down-stabilization",
+          "score": 0.68481773,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "keda-runbook-v1.md",
+          "logical_id": "keda-runbook-v1.md#scale-down-stabilization",
+          "score": 0.6791995,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#root-causes",
+          "score": 0.60475624,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "keda-runbook-v1.md",
+          "logical_id": "keda-runbook-v1.md#threshold-configuration",
+          "score": 0.5722836,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#lessons-learned",
+          "score": 0.49431223,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "threshold-before-001",
+      "question": "What was the KEDA trigger threshold before remediation?",
+      "answerable": true,
+      "expected_sources": [
+        "scaling-postmortem.md"
+      ],
+      "expected_chunks": [
+        "scaling-postmortem.md#root-cause"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#threshold-configuration",
+          "score": 0.54452825,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "keda-runbook-v1.md",
+          "logical_id": "keda-runbook-v1.md#threshold-configuration",
+          "score": 0.50638247,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#remediation",
+          "score": 0.48523647,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#keda-scaling-configuration",
+          "score": 0.46646625,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/cpu-hpa-runbook.md",
+          "logical_id": "distractors/cpu-hpa-runbook.md#threshold-configuration",
+          "score": 0.46798348,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "normal-queue-depth-001",
+      "question": "What queue depth is normal for inference-worker?",
+      "answerable": true,
+      "expected_sources": [
+        "inference-service.md"
+      ],
+      "expected_chunks": [
+        "inference-service.md#queue-based-processing"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#queue-based-processing",
+          "score": 0.6930251,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "distractors/image-processor-service.md",
+          "logical_id": "distractors/image-processor-service.md#queue-depth",
+          "score": 0.65600806,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#queue-depth",
+          "score": 0.6009966,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#overview",
+          "score": 0.6206309,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/training-worker-service.md",
+          "logical_id": "distractors/training-worker-service.md#queue-depth",
+          "score": 0.5210023,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "delayed-metrics-001",
+      "question": "How do delayed Prometheus metrics affect KEDA scaling?",
+      "answerable": true,
+      "expected_sources": [
+        "keda-runbook.md"
+      ],
+      "expected_chunks": [
+        "keda-runbook.md#unstable-metrics"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#unstable-metrics",
+          "score": 0.7136773,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#root-causes",
+          "score": 0.7197802,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#keda-scaling-configuration",
+          "score": 0.63165873,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#keda-scaling",
+          "score": 0.49393257,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/ecs-autoscaling.md",
+          "logical_id": "distractors/ecs-autoscaling.md#scaling-policy",
+          "score": 0.50469244,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "oscillation-evidence-001",
+      "question": "What evidence supports the root cause of the oscillation incident?",
+      "answerable": true,
+      "expected_sources": [
+        "scaling-postmortem.md"
+      ],
+      "expected_chunks": [
+        "scaling-postmortem.md#evidence",
+        "scaling-postmortem.md#root-cause"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#root-cause",
+          "score": 0.3245963,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#lessons-learned",
+          "score": 0.33342814,
+          "source_relevant": true,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.5
+    },
+    {
+      "question_id": "max-replicas-001",
+      "question": "What is the maximum replica count for inference-worker?",
+      "answerable": true,
+      "expected_sources": [
+        "inference-service.md"
+      ],
+      "expected_chunks": [
+        "inference-service.md#keda-scaling-configuration"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#deployment-manifest",
+          "score": 0.6192749,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#what-happened",
+          "score": 0.54813147,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#components",
+          "score": 0.56443477,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#keda-scaling",
+          "score": 0.49634516,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#contributing-factors",
+          "score": 0.46963084,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "resource-requests-001",
+      "question": "Why are missing resource requests a scaling concern?",
+      "answerable": true,
+      "expected_sources": [
+        "keda-runbook.md"
+      ],
+      "expected_chunks": [
+        "keda-runbook.md#missing-resource-requests"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#missing-resource-requests",
+          "score": 0.40482754,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#keda-scaling",
+          "score": 0.41293898,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#root-causes",
+          "score": 0.39927363,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/ecs-autoscaling.md",
+          "logical_id": "distractors/ecs-autoscaling.md#scaling-policy",
+          "score": 0.39812383,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#keda-scaling-configuration",
+          "score": 0.36945298,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "similar-incident-001",
+      "question": "What previous incident had similar oscillation symptoms?",
+      "answerable": true,
+      "expected_sources": [
+        "scaling-postmortem.md"
+      ],
+      "expected_chunks": [
+        "scaling-postmortem.md#what-happened"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#evidence",
+          "score": 0.33438087,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#symptoms",
+          "score": 0.31065583,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#timeline",
+          "score": 0.31791127,
+          "source_relevant": true,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "high-queue-runbook-001",
+      "question": "Which runbook covers high queue depth remediation?",
+      "answerable": true,
+      "expected_sources": [
+        "keda-runbook.md",
+        "inference-service.md"
+      ],
+      "expected_chunks": [
+        "keda-runbook.md#remediation",
+        "inference-service.md#queue-based-processing"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#queue-depth",
+          "score": 0.521961,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "distractors/image-processor-service.md",
+          "logical_id": "distractors/image-processor-service.md#queue-depth",
+          "score": 0.50745535,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/cpu-hpa-runbook.md",
+          "logical_id": "distractors/cpu-hpa-runbook.md#threshold-configuration",
+          "score": 0.4982971,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/redis-queue-monitoring.md",
+          "logical_id": "distractors/redis-queue-monitoring.md#redis-queue-monitoring",
+          "score": 0.4656903,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#scale-down-stabilization",
+          "score": 0.472212,
+          "source_relevant": true,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "paraphrase-oscillation-001",
+      "question": "The inference-worker keeps bouncing between min and max replicas \u2014 what runbook applies?",
+      "answerable": true,
+      "expected_sources": [
+        "keda-runbook.md"
+      ],
+      "expected_chunks": [
+        "keda-runbook.md#symptoms",
+        "keda-runbook.md#root-causes",
+        "keda-runbook.md#diagnostic-steps",
+        "keda-runbook.md#remediation"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#what-happened",
+          "score": 0.62972075,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#deployment-manifest",
+          "score": 0.58150995,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#root-cause",
+          "score": 0.57893354,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#keda-scaling-configuration",
+          "score": 0.56930953,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#keda-scaling",
+          "score": 0.5017427,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "exact-k8s-id-001",
+      "question": "Which namespace hosted the oscillating inference-worker Deployment?",
+      "answerable": true,
+      "expected_sources": [
+        "scaling-postmortem.md"
+      ],
+      "expected_chunks": [
+        "scaling-postmortem.md#what-happened"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#what-happened",
+          "score": 0.5737035,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#overview",
+          "score": 0.5327945,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#overview",
+          "score": 0.52697915,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#dependencies",
+          "score": 0.49798667,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#keda-scaling",
+          "score": 0.42220914,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "exact-metric-name-001",
+      "question": "Which Prometheus metric triggers KEDA scaling for inference-worker?",
+      "answerable": true,
+      "expected_sources": [
+        "inference-service.md"
+      ],
+      "expected_chunks": [
+        "inference-service.md#keda-scaling-configuration"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#keda-scaling-configuration",
+          "score": 0.7714261,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#root-causes",
+          "score": 0.6898774,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#remediation",
+          "score": 0.67894536,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#keda-scaling",
+          "score": 0.6334193,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#deployment-manifest",
+          "score": 0.6498594,
+          "source_relevant": true,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "two-source-root-cause-001",
+      "question": "What configuration issues combined to cause replica oscillation?",
+      "answerable": true,
+      "expected_sources": [
+        "scaling-postmortem.md",
+        "keda-runbook.md"
+      ],
+      "expected_chunks": [
+        "scaling-postmortem.md#root-cause",
+        "keda-runbook.md#root-causes"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#root-cause",
+          "score": 0.46933433,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "keda-runbook-v1.md",
+          "logical_id": "keda-runbook-v1.md#replica-oscillation",
+          "score": 0.44340026,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/cpu-hpa-runbook.md",
+          "logical_id": "distractors/cpu-hpa-runbook.md#replica-oscillation",
+          "score": 0.4334755,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#what-happened",
+          "score": 0.40590525,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#diagnostic-steps",
+          "score": 0.42764878,
+          "source_relevant": true,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "current-runbook-version-001",
+      "question": "What scale-down stabilization window does the current KEDA runbook recommend?",
+      "answerable": true,
+      "expected_sources": [
+        "keda-runbook.md"
+      ],
+      "expected_chunks": [
+        "keda-runbook.md#scale-down-stabilization"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "keda-runbook-v1.md",
+          "logical_id": "keda-runbook-v1.md#scale-down-stabilization",
+          "score": 0.82487047,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#scale-down-stabilization",
+          "score": 0.8101111,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 3,
+          "source": "keda-runbook-v1.md",
+          "logical_id": "keda-runbook-v1.md#threshold-configuration",
+          "score": 0.7270738,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#root-causes",
+          "score": 0.65701747,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#lessons-learned",
+          "score": 0.4875626,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 2,
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.5,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "ambiguous-threshold-001",
+      "question": "What threshold should I use for scaling?",
+      "answerable": true,
+      "expected_sources": [
+        "keda-runbook.md",
+        "inference-service.md"
+      ],
+      "expected_chunks": [
+        "keda-runbook.md#threshold-configuration",
+        "inference-service.md#keda-scaling-configuration"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#threshold-configuration",
+          "score": 0.4735164,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "keda-runbook-v1.md",
+          "logical_id": "keda-runbook-v1.md#threshold-configuration",
+          "score": 0.4506712,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/ecs-autoscaling.md",
+          "logical_id": "distractors/ecs-autoscaling.md#scaling-policy",
+          "score": 0.41362172,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#lessons-learned",
+          "score": 0.38320965,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#keda-scaling-configuration",
+          "score": 0.35371238,
+          "source_relevant": true,
+          "chunk_relevant": true
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.4
+    },
+    {
+      "question_id": "distractor-cpu-hpa-001",
+      "question": "Does CPU-based HPA use inference_queue_depth for inference-worker?",
+      "answerable": true,
+      "expected_sources": [
+        "inference-service.md"
+      ],
+      "expected_chunks": [
+        "inference-service.md#keda-scaling-configuration"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#queue-based-processing",
+          "score": 0.57864916,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#overview",
+          "score": 0.61316097,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/batch-worker-postmortem.md",
+          "logical_id": "distractors/batch-worker-postmortem.md#root-cause",
+          "score": 0.5952354,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/cpu-hpa-runbook.md",
+          "logical_id": "distractors/cpu-hpa-runbook.md#threshold-configuration",
+          "score": 0.58805496,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/batch-worker-postmortem.md",
+          "logical_id": "distractors/batch-worker-postmortem.md#remediation",
+          "score": 0.5596386,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "contributing-factors-001",
+      "question": "What contributing factors worsened metric lag during the incident?",
+      "answerable": true,
+      "expected_sources": [
+        "scaling-postmortem.md"
+      ],
+      "expected_chunks": [
+        "scaling-postmortem.md#contributing-factors"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#contributing-factors",
+          "score": 0.38931763,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#root-cause",
+          "score": 0.36983976,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#root-causes",
+          "score": 0.35472783,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/batch-worker-postmortem.md",
+          "logical_id": "distractors/batch-worker-postmortem.md#root-cause",
+          "score": 0.32738182,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#unstable-metrics",
+          "score": 0.3256349,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "lessons-learned-001",
+      "question": "What lessons were learned from the oscillation postmortem?",
+      "answerable": true,
+      "expected_sources": [
+        "scaling-postmortem.md"
+      ],
+      "expected_chunks": [
+        "scaling-postmortem.md#lessons-learned"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#lessons-learned",
+          "score": 0.58409476,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#timeline",
+          "score": 0.49447805,
+          "source_relevant": true,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.5
+    },
+    {
+      "question_id": "scaledobject-events-001",
+      "question": "How many KEDA scale actions occurred during the four-hour incident?",
+      "answerable": true,
+      "expected_sources": [
+        "scaling-postmortem.md"
+      ],
+      "expected_chunks": [
+        "scaling-postmortem.md#evidence"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#evidence",
+          "score": 0.44848016,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#threshold-configuration",
+          "score": 0.44507313,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "keda-runbook-v1.md",
+          "logical_id": "keda-runbook-v1.md#scale-down-stabilization",
+          "score": 0.42973754,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#symptoms",
+          "score": 0.4408405,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/batch-worker-postmortem.md",
+          "logical_id": "distractors/batch-worker-postmortem.md#root-cause",
+          "score": 0.4403038,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "polling-interval-001",
+      "question": "What polling interval is configured for inference-worker KEDA scaling?",
+      "answerable": true,
+      "expected_sources": [
+        "inference-service.md"
+      ],
+      "expected_chunks": [
+        "inference-service.md#keda-scaling-configuration"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#keda-scaling-configuration",
+          "score": 0.7519176,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#threshold-configuration",
+          "score": 0.6910451,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#keda-scaling",
+          "score": 0.6409308,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#diagnostic-steps",
+          "score": 0.6180387,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#deployment-manifest",
+          "score": 0.6092896,
+          "source_relevant": true,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "redis-queue-001",
+      "question": "What queue backs inference-worker job processing?",
+      "answerable": true,
+      "expected_sources": [
+        "inference-service.md"
+      ],
+      "expected_chunks": [
+        "inference-service.md#queue-based-processing"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#queue-based-processing",
+          "score": 0.66662693,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#overview",
+          "score": 0.698828,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/image-processor-service.md",
+          "logical_id": "distractors/image-processor-service.md#queue-depth",
+          "score": 0.6132937,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/training-worker-service.md",
+          "logical_id": "distractors/training-worker-service.md#queue-depth",
+          "score": 0.6061673,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#queue-depth",
+          "score": 0.5232904,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "diagnostic-steps-001",
+      "question": "How do I verify only one autoscaler targets a workload?",
+      "answerable": true,
+      "expected_sources": [
+        "keda-runbook.md"
+      ],
+      "expected_chunks": [
+        "keda-runbook.md#diagnostic-steps"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#diagnostic-steps",
+          "score": 0.48685467,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "distractors/ecs-autoscaling.md",
+          "logical_id": "distractors/ecs-autoscaling.md#overview",
+          "score": 0.47379154,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#threshold-configuration",
+          "score": 0.4575262,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/gke-node-autoscaling.md",
+          "logical_id": "distractors/gke-node-autoscaling.md#remediation",
+          "score": 0.45692855,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/ecs-autoscaling.md",
+          "logical_id": "distractors/ecs-autoscaling.md#scaling-policy",
+          "score": 0.44186765,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "recording-rule-001",
+      "question": "Which recording rule was created for smoothed queue depth?",
+      "answerable": true,
+      "expected_sources": [
+        "scaling-postmortem.md"
+      ],
+      "expected_chunks": [
+        "scaling-postmortem.md#remediation-applied"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#unstable-metrics",
+          "score": 0.48510164,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#queue-depth",
+          "score": 0.44662708,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#remediation-applied",
+          "score": 0.44097716,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 4,
+          "source": "distractors/image-processor-service.md",
+          "logical_id": "distractors/image-processor-service.md#queue-depth",
+          "score": 0.43417624,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#queue-based-processing",
+          "score": 0.4184421,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 3,
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.3333333333333333,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "post-remediation-threshold-001",
+      "question": "What KEDA trigger threshold is configured after remediation?",
+      "answerable": true,
+      "expected_sources": [
+        "inference-service.md"
+      ],
+      "expected_chunks": [
+        "inference-service.md#keda-scaling-configuration"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#threshold-configuration",
+          "score": 0.64014816,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "keda-runbook-v1.md",
+          "logical_id": "keda-runbook-v1.md#threshold-configuration",
+          "score": 0.60415643,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#remediation",
+          "score": 0.56149036,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/cpu-hpa-runbook.md",
+          "logical_id": "distractors/cpu-hpa-runbook.md#threshold-configuration",
+          "score": 0.5500252,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#keda-scaling-configuration",
+          "score": 0.5312611,
+          "source_relevant": true,
+          "chunk_relevant": true
+        }
+      ],
+      "first_relevant_rank": 5,
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.2,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "cold-start-001",
+      "question": "How long do cold starts add when inference-worker scales up?",
+      "answerable": true,
+      "expected_sources": [
+        "inference-service.md"
+      ],
+      "expected_chunks": [
+        "inference-service.md#operational-notes"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#operational-notes",
+          "score": 0.5502262,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#what-happened",
+          "score": 0.45190132,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#keda-scaling-configuration",
+          "score": 0.38222164,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#root-cause",
+          "score": 0.35274494,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.25
+    },
+    {
+      "question_id": "alert-high-queue-001",
+      "question": "What alert fires when inference queue depth is too high?",
+      "answerable": true,
+      "expected_sources": [
+        "inference-service.md"
+      ],
+      "expected_chunks": [
+        "inference-service.md#prometheus-monitoring"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#queue-depth",
+          "score": 0.61296386,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#queue-based-processing",
+          "score": 0.60894287,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/image-processor-service.md",
+          "logical_id": "distractors/image-processor-service.md#queue-depth",
+          "score": 0.54990023,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/prometheus-basics.md",
+          "logical_id": "distractors/prometheus-basics.md#alerts",
+          "score": 0.559106,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#keda-scaling-configuration",
+          "score": 0.52896905,
+          "source_relevant": true,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "unanswerable-region-001",
+      "question": "Which GCP region hosted the ml-serving namespace?",
+      "answerable": false,
+      "expected_sources": [],
+      "expected_chunks": [],
+      "retrieved": [],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "unanswerable-p99-001",
+      "question": "What was the P99 inference latency during the oscillation incident?",
+      "answerable": false,
+      "expected_sources": [],
+      "expected_chunks": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#what-happened",
+          "score": 0.39314666,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#lessons-learned",
+          "score": 0.39990178,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "unanswerable-kubectl-001",
+      "question": "What kubectl version was used during incident response?",
+      "answerable": false,
+      "expected_sources": [],
+      "expected_chunks": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "distractors/k8s-deployment-guide.md",
+          "logical_id": "distractors/k8s-deployment-guide.md#generic-kubernetes-deployment-guide",
+          "score": 0.5351454,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "distractors/k8s-deployment-guide.md",
+          "logical_id": "distractors/k8s-deployment-guide.md#resource-requests",
+          "score": 0.47149438,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/prometheus-basics.md",
+          "logical_id": "distractors/prometheus-basics.md#overview",
+          "score": 0.4420811,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#operational-notes",
+          "score": 0.41144967,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#overview",
+          "score": 0.39720345,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "unanswerable-oncall-001",
+      "question": "Who was the on-call engineer for the oscillation incident?",
+      "answerable": false,
+      "expected_sources": [],
+      "expected_chunks": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#lessons-learned",
+          "score": 0.33781034,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#what-happened",
+          "score": 0.31199723,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "keda-runbook-v1.md",
+          "logical_id": "keda-runbook-v1.md#replica-oscillation",
+          "score": 0.30561382,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "unanswerable-cost-001",
+      "question": "What was the cloud cost impact of the oscillation incident?",
+      "answerable": false,
+      "expected_sources": [],
+      "expected_chunks": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#what-happened",
+          "score": 0.31536007,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#root-cause",
+          "score": 0.31484047,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "unanswerable-exact-time-001",
+      "question": "How many pods were running at exactly 14:22 during the incident?",
+      "answerable": false,
+      "expected_sources": [],
+      "expected_chunks": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "distractors/k8s-deployment-guide.md",
+          "logical_id": "distractors/k8s-deployment-guide.md#replica-count",
+          "score": 0.39385185,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#what-happened",
+          "score": 0.37699044,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#operational-notes",
+          "score": 0.34590775,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/gke-node-autoscaling.md",
+          "logical_id": "distractors/gke-node-autoscaling.md#root-cause",
+          "score": 0.33823806,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/k8s-deployment-guide.md",
+          "logical_id": "distractors/k8s-deployment-guide.md#resource-requests",
+          "score": 0.32894933,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "unanswerable-model-artifact-001",
+      "question": "What ML model artifact version was loaded on inference-worker pods?",
+      "answerable": false,
+      "expected_sources": [],
+      "expected_chunks": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#what-happened",
+          "score": 0.612416,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#dependencies",
+          "score": 0.62201536,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#operational-notes",
+          "score": 0.6086941,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#overview",
+          "score": 0.55618775,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#keda-scaling",
+          "score": 0.51704025,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "unanswerable-ticket-001",
+      "question": "What Jira ticket tracked the oscillation incident?",
+      "answerable": false,
+      "expected_sources": [],
+      "expected_chunks": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#evidence",
+          "score": 0.3110975,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "unanswerable-customer-001",
+      "question": "Which customer workloads were affected by inference API errors?",
+      "answerable": false,
+      "expected_sources": [],
+      "expected_chunks": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#overview",
+          "score": 0.50217223,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#keda-scaling",
+          "score": 0.42706278,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#prometheus-monitoring",
+          "score": 0.4269839,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#components",
+          "score": 0.4242618,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#what-happened",
+          "score": 0.4172239,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "unanswerable-future-001",
+      "question": "What KEDA trigger threshold will be used after the next quarterly review?",
+      "answerable": false,
+      "expected_sources": [],
+      "expected_chunks": [],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#threshold-configuration",
+          "score": 0.6075525,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "keda-runbook-v1.md",
+          "logical_id": "keda-runbook-v1.md#threshold-configuration",
+          "score": 0.5479336,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/cpu-hpa-runbook.md",
+          "logical_id": "distractors/cpu-hpa-runbook.md#threshold-configuration",
+          "score": 0.52730924,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "keda-runbook-v1.md",
+          "logical_id": "keda-runbook-v1.md#replica-oscillation",
+          "score": 0.4648825,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#keda-scaling-configuration",
+          "score": 0.44295,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "precision_at_5": 0.0
+    },
+    {
+      "question_id": "distractor-ecs-001",
+      "question": "How does ECS target tracking differ from inference-worker KEDA scaling?",
+      "answerable": true,
+      "expected_sources": [
+        "distractors/ecs-autoscaling.md",
+        "inference-service.md"
+      ],
+      "expected_chunks": [
+        "distractors/ecs-autoscaling.md#scaling-policy",
+        "inference-service.md#keda-scaling-configuration"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#keda-scaling-configuration",
+          "score": 0.5743705,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "distractors/ecs-autoscaling.md",
+          "logical_id": "distractors/ecs-autoscaling.md#overview",
+          "score": 0.5928281,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/ecs-autoscaling.md",
+          "logical_id": "distractors/ecs-autoscaling.md#scaling-policy",
+          "score": 0.5625529,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 4,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#keda-scaling",
+          "score": 0.48412353,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#root-causes",
+          "score": 0.5079894,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.4
+    },
+    {
+      "question_id": "distractor-image-processor-001",
+      "question": "Does image-processor use the same Redis queue as inference-worker?",
+      "answerable": true,
+      "expected_sources": [
+        "distractors/image-processor-service.md"
+      ],
+      "expected_chunks": [
+        "distractors/image-processor-service.md#overview"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "distractors/image-processor-service.md",
+          "logical_id": "distractors/image-processor-service.md#queue-depth",
+          "score": 0.7799959,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#queue-based-processing",
+          "score": 0.75288904,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/image-processor-service.md",
+          "logical_id": "distractors/image-processor-service.md#overview",
+          "score": 0.7107239,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 4,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#queue-depth",
+          "score": 0.65878093,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#overview",
+          "score": 0.66203845,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 3,
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.3333333333333333,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "distractor-batch-worker-001",
+      "question": "Was the batch-worker CPU saturation incident caused by queue-depth metrics?",
+      "answerable": true,
+      "expected_sources": [
+        "distractors/batch-worker-postmortem.md"
+      ],
+      "expected_chunks": [
+        "distractors/batch-worker-postmortem.md#root-cause"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "distractors/batch-worker-postmortem.md",
+          "logical_id": "distractors/batch-worker-postmortem.md#root-cause",
+          "score": 0.59536326,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "distractors/training-worker-service.md",
+          "logical_id": "distractors/training-worker-service.md#queue-depth",
+          "score": 0.5169128,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/image-processor-service.md",
+          "logical_id": "distractors/image-processor-service.md#queue-depth",
+          "score": 0.5110296,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#queue-based-processing",
+          "score": 0.50134885,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/batch-worker-postmortem.md",
+          "logical_id": "distractors/batch-worker-postmortem.md#remediation",
+          "score": 0.5034913,
+          "source_relevant": true,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "distractor-legacy-001",
+      "question": "Does the legacy inference-api service use Redis queue depth?",
+      "answerable": true,
+      "expected_sources": [
+        "distractors/legacy-inference-service.md"
+      ],
+      "expected_chunks": [
+        "distractors/legacy-inference-service.md#queue-depth"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#queue-depth",
+          "score": 0.8501542,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#queue-based-processing",
+          "score": 0.7710745,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/image-processor-service.md",
+          "logical_id": "distractors/image-processor-service.md#queue-depth",
+          "score": 0.6665656,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#overview",
+          "score": 0.6806283,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/ecs-autoscaling.md",
+          "logical_id": "distractors/ecs-autoscaling.md#queue-depth",
+          "score": 0.5439551,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "paraphrase-stabilization-001",
+      "question": "Why shouldn't scale-down happen immediately after the queue looks empty?",
+      "answerable": true,
+      "expected_sources": [
+        "scaling-postmortem.md",
+        "keda-runbook.md"
+      ],
+      "expected_chunks": [
+        "scaling-postmortem.md#root-cause",
+        "keda-runbook.md#scale-down-stabilization"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#root-cause",
+          "score": 0.5543866,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#keda-scaling-configuration",
+          "score": 0.5190834,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/ecs-autoscaling.md",
+          "logical_id": "distractors/ecs-autoscaling.md#scaling-policy",
+          "score": 0.5000369,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#remediation-applied",
+          "score": 0.4805529,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#scale-down-stabilization",
+          "score": 0.4370496,
+          "source_relevant": true,
+          "chunk_relevant": true
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.4
+    },
+    {
+      "question_id": "exact-field-stabilization-001",
+      "question": "Which ScaledObject field controls scale-down stabilization duration?",
+      "answerable": true,
+      "expected_sources": [
+        "scaling-postmortem.md",
+        "keda-runbook.md"
+      ],
+      "expected_chunks": [
+        "scaling-postmortem.md#root-cause",
+        "keda-runbook.md#root-causes",
+        "keda-runbook.md#remediation"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "keda-runbook-v1.md",
+          "logical_id": "keda-runbook-v1.md#scale-down-stabilization",
+          "score": 0.4849494,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#lessons-learned",
+          "score": 0.51081973,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#scale-down-stabilization",
+          "score": 0.41861176,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#remediation-applied",
+          "score": 0.41203073,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#root-causes",
+          "score": 0.36925948,
+          "source_relevant": true,
+          "chunk_relevant": true
+        }
+      ],
+      "first_relevant_rank": 5,
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.2,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "timeline-001",
+      "question": "When did replicas first scale from 2 to 20 during the incident?",
+      "answerable": true,
+      "expected_sources": [
+        "scaling-postmortem.md"
+      ],
+      "expected_chunks": [
+        "scaling-postmortem.md#timeline"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#evidence",
+          "score": 0.48888913,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#timeline",
+          "score": 0.42480597,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 3,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#deployment-manifest",
+          "score": 0.38654852,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/gke-node-autoscaling.md",
+          "logical_id": "distractors/gke-node-autoscaling.md#what-happened",
+          "score": 0.35571575,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#operational-notes",
+          "score": 0.333539,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 2,
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.5,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "severity-001",
+      "question": "What severity level was assigned to the oscillation incident?",
+      "answerable": true,
+      "expected_sources": [
+        "scaling-postmortem.md"
+      ],
+      "expected_chunks": [
+        "scaling-postmortem.md#incident-summary"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#lessons-learned",
+          "score": 0.41648677,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "scaling-postmortem.md",
+          "logical_id": "scaling-postmortem.md#incident-summary",
+          "score": 0.38574174,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 3,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#symptoms",
+          "score": 0.34703416,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 2,
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.5,
+      "precision_at_5": 0.3333333333333333
+    },
+    {
+      "question_id": "dependencies-001",
+      "question": "What external dependencies does inference-worker require?",
+      "answerable": true,
+      "expected_sources": [
+        "inference-service.md"
+      ],
+      "expected_chunks": [
+        "inference-service.md#dependencies"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#dependencies",
+          "score": 0.5782825,
+          "source_relevant": true,
+          "chunk_relevant": true
+        },
+        {
+          "rank": 2,
+          "source": "inference-service.md",
+          "logical_id": "inference-service.md#overview",
+          "score": 0.587988,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#overview",
+          "score": 0.55627644,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/image-processor-service.md",
+          "logical_id": "distractors/image-processor-service.md#queue-depth",
+          "score": 0.43118793,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "distractors/legacy-inference-service.md",
+          "logical_id": "distractors/legacy-inference-service.md#queue-depth",
+          "score": 0.4298515,
+          "source_relevant": false,
+          "chunk_relevant": false
+        }
+      ],
+      "first_relevant_rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "precision_at_5": 0.2
+    },
+    {
+      "question_id": "ambiguous-scaling-001",
+      "question": "Something is wrong with autoscaling \u2014 where should I start?",
+      "answerable": true,
+      "expected_sources": [
+        "keda-runbook.md"
+      ],
+      "expected_chunks": [
+        "keda-runbook.md#symptoms",
+        "keda-runbook.md#diagnostic-steps"
+      ],
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "distractors/gke-node-autoscaling.md",
+          "logical_id": "distractors/gke-node-autoscaling.md#remediation",
+          "score": 0.4929601,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 2,
+          "source": "distractors/gke-node-autoscaling.md",
+          "logical_id": "distractors/gke-node-autoscaling.md#what-happened",
+          "score": 0.48571178,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 3,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#multiple-autoscalers",
+          "score": 0.4303808,
+          "source_relevant": true,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 4,
+          "source": "distractors/ecs-autoscaling.md",
+          "logical_id": "distractors/ecs-autoscaling.md#overview",
+          "score": 0.42076215,
+          "source_relevant": false,
+          "chunk_relevant": false
+        },
+        {
+          "rank": 5,
+          "source": "keda-runbook.md",
+          "logical_id": "keda-runbook.md#diagnostic-steps",
+          "score": 0.41235036,
+          "source_relevant": true,
+          "chunk_relevant": true
+        }
+      ],
+      "first_relevant_rank": 5,
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.2,
+      "precision_at_5": 0.2
+    }
+  ]
+}
