@@ -107,3 +107,33 @@ def test_repeated_ingestion_same_ids(metadata: DocumentMetadata, chunk_settings:
     chunks1 = chunk_plain_text(text, metadata, chunk_settings)
     chunks2 = chunk_plain_text(text, metadata, chunk_settings)
     assert [c.id for c in chunks1] == [c.id for c in chunks2]
+
+
+def test_bare_heading_becomes_context_not_a_chunk(
+    metadata: DocumentMetadata, chunk_settings: Settings
+) -> None:
+    text = "# Runbook\n\n## Oscillation\n\n### Symptoms\n\nReplicas flap.\n\n## Limits\n\nMax: 20."
+    chunks = chunk_markdown(text, metadata, chunk_settings)
+    assert [c.logical_id for c in chunks] == ["test.md#symptoms", "test.md#limits"]
+    assert chunks[0].text == "# Runbook\n## Oscillation\n\n### Symptoms\n\nReplicas flap."
+    assert chunks[1].text == "# Runbook\n\n## Limits\n\nMax: 20."
+
+
+def test_comment_in_code_fence_is_not_a_heading(
+    metadata: DocumentMetadata, chunk_settings: Settings
+) -> None:
+    text = "## Rules\n\n```yaml\n# a comment\nexpr: up\n```\n\nAfter.\n\n## Next\n\nBody."
+    chunks = chunk_markdown(text, metadata, chunk_settings)
+    assert [c.logical_id for c in chunks] == ["test.md#rules", "test.md#next"]
+    assert "# a comment\nexpr: up\n```\n\nAfter." in chunks[0].text
+
+
+def test_split_parts_keep_context_within_max_chars(
+    metadata: DocumentMetadata, chunk_settings: Settings
+) -> None:
+    text = "# Service A\n\n## Details\n\n" + "word " * 100
+    chunks = chunk_markdown(text, metadata, chunk_settings)
+    assert len(chunks) > 1
+    for chunk in chunks:
+        assert chunk.text.startswith("# Service A\n\n")
+        assert len(chunk.text) <= chunk_settings.chunk_max_chars

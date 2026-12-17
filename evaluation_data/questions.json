@@ -9,7 +9,7 @@
     ],
     "relevant_chunk_ids": [
       "scaling-postmortem.md#root-cause",
-      "keda-runbook.md#replica-oscillation"
+      "keda-runbook.md#root-causes"
     ],
     "required_facts": [
       "unstable queue-depth metric",
@@ -17,7 +17,7 @@
     ],
     "relevance": {
       "scaling-postmortem.md#root-cause": 3,
-      "keda-runbook.md#replica-oscillation": 2
+      "keda-runbook.md#root-causes": 2
     }
   },
   {
@@ -43,7 +43,10 @@
       "keda-runbook.md"
     ],
     "relevant_chunk_ids": [
-      "keda-runbook.md#replica-oscillation"
+      "keda-runbook.md#symptoms",
+      "keda-runbook.md#root-causes",
+      "keda-runbook.md#diagnostic-steps",
+      "keda-runbook.md#remediation"
     ],
     "required_facts": [
       "replica oscillation"
@@ -228,7 +231,7 @@
       "inference-service.md"
     ],
     "relevant_chunk_ids": [
-      "keda-runbook.md#replica-oscillation",
+      "keda-runbook.md#remediation",
       "inference-service.md#queue-based-processing"
     ],
     "required_facts": [
@@ -237,13 +240,16 @@
   },
   {
     "id": "paraphrase-oscillation-001",
-    "question": "The inference-worker keeps bouncing between min and max replicas \u2014 what runbook applies?",
+    "question": "The inference-worker keeps bouncing between min and max replicas — what runbook applies?",
     "answerable": true,
     "relevant_sources": [
       "keda-runbook.md"
     ],
     "relevant_chunk_ids": [
-      "keda-runbook.md#replica-oscillation"
+      "keda-runbook.md#symptoms",
+      "keda-runbook.md#root-causes",
+      "keda-runbook.md#diagnostic-steps",
+      "keda-runbook.md#remediation"
     ]
   },
   {
@@ -284,7 +290,7 @@
     ],
     "relevant_chunk_ids": [
       "scaling-postmortem.md#root-cause",
-      "keda-runbook.md#replica-oscillation"
+      "keda-runbook.md#root-causes"
     ]
   },
   {
@@ -398,7 +404,7 @@
       "keda-runbook.md"
     ],
     "relevant_chunk_ids": [
-      "keda-runbook.md#replica-oscillation"
+      "keda-runbook.md#diagnostic-steps"
     ]
   },
   {
@@ -609,7 +615,8 @@
     ],
     "relevant_chunk_ids": [
       "scaling-postmortem.md#root-cause",
-      "keda-runbook.md#replica-oscillation"
+      "keda-runbook.md#root-causes",
+      "keda-runbook.md#remediation"
     ],
     "required_facts": [
       "scaleDown.stabilizationWindowSeconds"
@@ -656,13 +663,14 @@
   },
   {
     "id": "ambiguous-scaling-001",
-    "question": "Something is wrong with autoscaling \u2014 where should I start?",
+    "question": "Something is wrong with autoscaling — where should I start?",
     "answerable": true,
     "relevant_sources": [
       "keda-runbook.md"
     ],
     "relevant_chunk_ids": [
-      "keda-runbook.md#replica-oscillation"
+      "keda-runbook.md#symptoms",
+      "keda-runbook.md#diagnostic-steps"
     ]
   }
 ]
