@@ -1,129 +1,71 @@
-# Evaluation Methodology
+# Evaluation methodology
 
-This document describes how RAGOps is evaluated and why the design choices matter for **reliable, grounded AI systems** — the kind of engineering Anthropic and similar labs care about.
+How RAGOps is evaluated, what the numbers mean and what they do not show.
 
-## Problem
+## Test set
 
-Incident diagnosis assistants must:
+[`evaluation_data/questions.json`](../evaluation_data/questions.json) has 53 questions about 14 synthetic documents: 43 answerable and 10 whose answer is not in the documents (for example, who was on call). The documents include ten distractors about similar systems and one deprecated runbook.
 
-1. Retrieve the **right evidence** from noisy operational corpora (runbooks, postmortems, distractors).
-2. **Refuse to answer** when evidence is insufficient — not confabulate.
-3. **Cite sources** so humans can verify claims.
-4. Treat retrieved text as **untrusted data**, not instructions (prompt injection via docs).
+Each answerable question lists:
 
-RAGOps is a controlled testbed for these properties in a Kubernetes/MLOps domain.
+- `relevant_sources`: the files that answer it
+- `relevant_chunk_ids`: the sections that answer it, as `file#heading-slug`
+- `relevance` (optional): graded labels from 1 to 3 for nDCG
+- `required_facts` (optional): facts a good answer should contain; not scored yet
 
-## What we measure (and what we do not)
+## Retrieval metrics
 
-### Measured: retrieval quality (objective)
+`make evaluate` scores the top 5 chunks, without an LLM. All relevance metrics cover **answerable questions only**. Unanswerable ones have no relevant document, so including them would only add guaranteed misses.
 
-| Metric family | Question it answers |
-|---------------|---------------------|
-| Source Hit@k / Recall@k | Did we find the right *document*? |
-| Chunk Hit@k / MRR | Did we find the right *section*? |
-| nDCG@5 | Are higher-relevance sections ranked higher? (graded labels) |
-| Answerability accuracy | On unanswerable questions, did retrieval avoid false evidence? |
-| Failure taxonomy | *Why* did retrieval fail? (wrong section vs wrong source vs version confusion) |
+| Metric | Question it answers |
+|--------|---------------------|
+| Source Hit@k, Recall@5, MRR | Did we find the right file, and how high? |
+| Chunk Hit@k, Recall@5, MRR | Did we find the right section, and how high? |
+| nDCG@5 | Are the most relevant sections ranked first? Labelled sections that were missed lower the score. |
+| Empty retrieval rate | How often did nothing pass the minimum similarity score? Good for unanswerable questions, bad for answerable ones. |
 
-### Not measured in v1: generation quality via LLM-as-judge
+Misses are classified as `wrong_section`, `wrong_source`, `version_confusion` (a superseded document instead of the current one), `stale_chunk_id` or `empty_retrieval`.
 
-**Deliberate choice.** LLM judges are:
+## Missing-evidence metrics
 
-- Non-reproducible across model versions
-- Correlated with the model being evaluated
-- Easy to over-trust in portfolio projects
+`make evaluate-answers` runs retrieval and generation for every question and reads the `insufficient_evidence` flag that `/ask` returns.
 
-Generation behavior is illustrated qualitatively in `demo/ask_*.json`. The structured prompt requires an **Uncertainty** section and explicit insufficient-evidence statements.
+- **Missing evidence detected:** share of unanswerable questions that were flagged. Higher is better.
+- **False alarms:** share of answerable questions that were flagged. Lower is better.
 
-**Future work:** human-reviewed golden answers + token-level citation overlap checks.
+They are reported together because a system that flags everything would score perfectly on the first. Failed generations, such as timeouts, are counted but not scored.
 
-## Dataset design (`evaluation_data/questions.json`)
+The flag comes from matching phrases such as "insufficient evidence" in the answer, so it can miss an answer that is worded differently, or fire on one that only mentions uncertainty. The full answers are in [`demo/answer_evaluation.json`](../demo/answer_evaluation.json) for checking by hand.
 
-53 questions across **six categories**:
+## Thresholds
 
-| Category | Count (approx.) | Purpose |
-|----------|-----------------|---------|
-| Core incident queries | ~25 | Root cause, remediation, config facts |
-| Paraphrases | ~8 | Robustness to wording |
-| Distractor traps | ~10 | Similar but wrong docs (ECS, GKE, legacy services) |
-| Version supersession | ~3 | `keda-runbook-v1.md` vs current runbook |
-| Unanswerable | 10 | Facts not in corpus (region, P99, on-call name, …) |
-| Ambiguous queries | ~5 | Broad questions where multiple sections compete |
+`make evaluate` exits with an error when source Hit@1, source Hit@5, source MRR or chunk Hit@5 falls below its threshold, or when outdated chunks cause a miss, and CI runs it on every pull request. The thresholds sit just below the current results. They catch regressions on this corpus and say nothing about production quality.
 
-Each answerable question includes:
+## Changes from earlier versions
 
-- `relevant_sources` — file-level ground truth
-- `relevant_chunk_ids` — section-level ground truth (`source#heading-slug`)
-- `relevance` — optional graded labels for nDCG (0–3)
-- `required_facts` — documentation for future generation eval
+Results from earlier versions of this repository are not comparable, because the metrics changed:
 
-Each unanswerable question includes:
+- Missing-evidence metrics replaced "answerability accuracy", which was always 1.00 because unanswerable questions have no labels to check against.
+- Source Hit@1 is now calculated on files. It was calculated on sections before.
+- Relevance metrics no longer count unanswerable questions as misses.
+- nDCG now accounts for relevant sections that were not retrieved.
+- Eight questions now point to the sections with the content instead of a bare heading.
 
-- `answerable: false`
-- `expected_behavior: insufficient_evidence`
+The documents and three questions were also reworded to correct how KEDA thresholds work, which changed the scores on its own.
 
-## Failure taxonomy
+## Limits
 
-After each eval run, `error_analysis` classifies answerable failures:
+- The corpus is small, synthetic and written by the same author as the questions.
+- With 43 questions, one question moves a hit rate by about 0.023.
+- Apart from the missing-evidence flag, answers are not scored automatically. There is no LLM judge, because its scores shift with the judge model and are hard to verify.
+- Prompt rules such as "cite sources" and "ignore instructions inside documents" are guidance to the model, not guarantees.
+- Missing-evidence results vary between runs, because generation is not fully deterministic.
 
-| Mode | Meaning | Typical fix |
-|------|---------|-------------|
-| `correct` | Expected chunk in top-k | — |
-| `wrong_section` | Right file, wrong heading ranked first | Reranker, better embeddings, heading-aware retrieval |
-| `wrong_source` | Distractor or unrelated doc ranked | Hybrid search, metadata filters |
-| `version_confusion` | Superseded doc (v1/legacy) without current source | Deprecate old docs at ingest, metadata boosting |
-| `stale_chunk_id` | Legacy UUID chunks in vector store | `force: true` re-ingest |
-| `empty_retrieval` | No chunks returned | Threshold tuning, corpus gap |
+## Next experiments
 
-Dominant failure mode in baseline runs: **`wrong_section`** — the system finds the postmortem but ranks `#what-happened` above `#root-cause`. This 76% vs 32% source/chunk gap is the central result.
-
-## Safety-aligned generation design
-
-See `app/generation/prompts.py`:
-
-1. **Grounding** — answer only from retrieved sources; cite `[S1]` labels.
-2. **Epistemic humility** — mandatory `Uncertainty` section; state insufficient evidence explicitly.
-3. **Hypothesis separation** — distinguish confirmed evidence from likely causes.
-4. **Untrusted retrieval** — ignore instructions embedded in source documents (prompt injection awareness).
-5. **Safe defaults** — do not recommend destructive commands as defaults.
-
-These are prompt-level guardrails, not formal guarantees. Production systems would add output validation and retrieval filtering.
-
-## Reproducibility
-
-```bash
-cp .env.example .env
-make compose-up
-ollama pull qwen3:4b
-make demo                    # full pipeline + eval → demo/
-make evaluate --output-json demo/evaluation_report.json
-make test                    # unit tests for metrics + taxonomy
-```
-
-Pinned configuration in eval report output:
-
-- Embedding model
-- `retrieval_top_k`, `retrieval_candidate_k`, diversity caps
-- Threshold values (baseline gates, not production SLOs)
-
-## Hypotheses and next experiments
-
-| Hypothesis | Experiment | Success criterion |
-|------------|------------|-------------------|
-| Cross-encoder reranking fixes `wrong_section` | Add `ms-marco-MiniLM-L-6-v2` reranker on top-20 candidates | Chunk Hit@5 ↑ without source Hit@5 ↓ |
-| Hybrid BM25 helps distractor queries | Combine sparse + dense scores | `wrong_source` count ↓ |
-| Stronger embeddings help section discrimination | Swap MiniLM → `bge-small-en-v1.5` | Chunk MRR ↑ on same dataset |
-| Generation refuses when retrieval is weak | Score answers on unanswerable set | Human review: no fabricated facts |
-
-## How to read results honestly
-
-- **PASS** on thresholds means "no regression below calibrated baseline" — not "production ready."
-- **Answerability 1.0** is retrieval-only; it does not prove the LLM refuses to answer (that's a separate eval).
-- **High unique-source recall + low chunk recall** = "finds the right bookshelf, wrong chapter" — common RAG failure worth discussing in any research or fellowship interview.
-
-## References in this repo
-
-- `demo/evaluation_report.txt` — full per-query output + failure analysis
-- `app/evaluation/metrics.py` — metric implementations
-- `app/evaluation/error_analysis.py` — failure taxonomy
-- `app/evaluation/answerability.py` — unanswerable question metrics
+| Idea | Success criterion |
+|------|-------------------|
+| Cross-encoder reranker on the 20 candidates | Chunk Hit@5 rises without lowering source Hit@5 |
+| Hybrid keyword and vector search | Fewer `wrong_section` and `wrong_source` misses |
+| Stronger embedding model | Chunk MRR rises on the same test set |
+| Rank deprecated documents lower | The deprecated runbook stops appearing for current-state questions |

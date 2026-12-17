@@ -1,0 +1,489 @@
+{
+  "timestamp": "2026-12-17T09:23:39.718062+00:00",
+  "model": "qwen3:4b",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "missing_evidence_detection_rate": 0.7,
+  "false_alarm_rate": 0.11627906976744186,
+  "unanswerable_scored": 10,
+  "answerable_scored": 43,
+  "errors": 0,
+  "per_question": [
+    {
+      "question_id": "oscillation-root-cause-001",
+      "question": "Why did the inference worker oscillate between 2 and 20 replicas?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 44.2,
+      "error": null,
+      "answer": "Summary\nThe inference worker replicas oscillated between 2 and 20 due to two configuration issues: an unstable raw queue-depth metric that triggered brief bursts above 100 messages (requiring 20 replicas), and a short scale-down stabilization period (60 seconds) that caused premature scaling down before traffic fully subsided.\n\nEvidence\n- The `inference-worker` Deployment in the `ml-serving` namespace oscillated between 2 and 20 replicas for approximately four hours during peak inference traffic, causing autoscaling events to fire every 2–3 minutes [S1].\n- The unstable queue-depth metric (raw, no smoothing) with a trigger threshold of 5 messages per replica caused brief bursts above 100 messages to request the maximum of 20 replicas, even though sustained queue depth rarely exceeded 30 (6 replicas) [S2].\n- The scale-down stabilization period was set to 60 seconds, causing scale-down recommendations to be applied almost immediately after the queue appeared empty, but delayed metric reporting meant work was still arriving [S2].\n- The trigger threshold was initially 5 messages per replica (before remediation) and was changed to 8 after remediation [S4].\n\nLikely causes\n1. Unstable queue-depth metric: The `inference_queue_depth` Prometheus metric was raw (no smoothing), causing brief spikes in queue depth to trigger the maximum of 20 replicas even though sustained queue depth rarely exceeded 30 (6 replicas) [S2].\n2. Short scale-down stabilization period: `scaleDown.stabilizationWindowSeconds` was set to 60 seconds, causing scale-down recommendations to be applied almost immediately after the queue appeared empty, but delayed metric reporting meant work was still arriving [S2].\n\nRecommended next checks\n- Verify current `scaleDown.stabilizationWindowSeconds` configuration to ensure it's set to a sufficient value (300s as mentioned in [S4] after remediation)\n- Confirm if the `inference_queue_depth` metric is being properly smoothed before triggering scaling events\n\nUncertainty\nThe retrieved evidence does not provide specific details about the exact timing of traffic bursts or the precise sequence of events that caused the oscillation. However, the root causes are clearly identified in the postmortem documentation."
+    },
+    {
+      "question_id": "incident-remediation-001",
+      "question": "What remediation was applied for the scaling incident?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 84.0,
+      "error": null,
+      "answer": "Summary\nThe remediation applied for the scaling incident (Inference Worker Replica Oscillation) was: (1) creating a Prometheus recording rule `inference_queue_depth:avg5m` for smoothed queue depth, (2) updating the ScaledObject to use the smoothed metric as trigger, (3) increasing `scaleDown.stabilizationWindowSeconds` from 60s to 300s, and (4) raising the trigger `threshold` from 5 to 8 messages per replica.\n\nEvidence\n- The postmortem document [S1] explicitly lists these four remediation steps.\n- The configuration details in [S5] confirm that after remediation, the trigger threshold was 8 (previously 5) and the scale-down stabilization window was 300s (previously 60s).\n\nLikely causes\nThe incident was caused by the raw `inference_queue_depth` metric (without smoothing) leading to frequent scale actions (47 in 4 hours) as evidenced by the KEDA ScaledObject events [S2].\n\nRecommended next checks\nNone specified in the retrieved sources.\n\nUncertainty\nThe retrieved sources provide a complete description of the remediation steps and the incident. There is no uncertainty in the remediation steps as they are explicitly documented in [S1] and confirmed by [S5]. The incident was specifically the \"Inference Worker Replica Oscillation\" and the sources do not indicate any unresolved issues or additional checks required."
+    },
+    {
+      "question_id": "keda-oscillation-runbook-001",
+      "question": "Which runbook should I follow for KEDA replica oscillation?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 39.9,
+      "error": null,
+      "answer": "Summary\nThe current KEDA runbook for replica oscillation is keda-runbook.md (v2.0), which contains diagnostic steps for replica oscillation. The v1.0 runbook is deprecated and superseded by v2.0.\n\nEvidence\n- [S2] describes symptoms of replica oscillation in KEDA\n- [S3] provides diagnostic steps for replica oscillation\n- [S4] states that \"Legacy guidance for KEDA autoscaling on inference workloads. Superseded by keda-runbook.md v2.0\"\n\nLikely causes\nThe evidence describes symptoms of replica oscillation but does not explicitly state root causes. Oscillation occurs when deployment replicas oscillate between minimum and maximum values, with frequent scale-up and scale-down cycles in HPA or ScaledObject events.\n\nRecommended next checks\nBased on [S3], the recommended next checks are:\n1. Check ScaledObject status: `kubectl get scaledobject -n <namespace>`\n2. Review KEDA operator logs for scaling events\n3. Plot the trigger metric (queue depth, lag) over the oscillation window\n4. Compare the metric divided by `threshold` (the replicas requested) with the normal baseline\n5. Verify only one autoscaler targets the workload\n\nUncertainty\nThe evidence does not provide specific root causes or detailed remediation steps for KEDA replica oscillation. The runbooks describe symptoms and diagnostic steps but do not explicitly state the full remediation process or specific conditions that would cause oscillation."
+    },
+    {
+      "question_id": "min-replicas-001",
+      "question": "What is the minimum replica count for inference-worker?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 23.9,
+      "error": null,
+      "answer": "Summary\nThe minimum replica count for inference-worker is 2.\n\nEvidence\n- [S4] explicitly states \"Minimum replica count of 2 was correct\" in the postmortem report\n- [S3] confirms the inference-worker Deployment oscillated between 2 and 20 replicas during an incident, indicating 2 as the minimum value\n\nLikely causes\n- The minimum replica count of 2 was correct but insufficient stabilization prevented holding capacity during metric delay windows [S4]\n\nRecommended next checks\n- Verify the current `minReplicaCount` configuration in the ScaledObject for inference-worker\n- Check if the KEDA ScaledObject is properly configured with the minimum replica count of 2\n\nUncertainty\n- The retrieved sources don't explicitly state what the default or configured `minReplicaCount` value is in the current system, though [S4] confirms it's 2\n- The legacy system described in [S5] had a minimum of 1, but it's marked as deprecated so it's not relevant to the current system configuration"
+    },
+    {
+      "question_id": "scaling-mechanism-001",
+      "question": "How is inference-worker scaled?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 85.1,
+      "error": null,
+      "answer": "Summary\nInference-worker scales via KEDA (Kubernetes Event-driven Autoscaling) based on queue depth.\n\nEvidence\n- [S1] states: \"The **inference-worker** service processes ML inference requests from a Redis-backed job queue. It runs on Kubernetes and scales via KEDA based on queue depth.\"\n\nLikely causes\n- Not applicable (the question is about the mechanism of scaling, not the causes of the scaling behavior)\n\nRecommended next checks\n- Check the KEDA scaledobject for current scaling events using `kubectl describe scaledobject` (as per [S2])\n\nUncertainty\n- The exact scaling parameters (e.g., minimum replicas, maximum replicas, scaling threshold) are not specified in the sources."
+    },
+    {
+      "question_id": "multiple-autoscalers-001",
+      "question": "What happens when multiple autoscalers control one workload?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 52.0,
+      "error": null,
+      "answer": "Summary\nWhen multiple autoscalers control one workload, they can create conflicting scaling decisions, leading to unstable replica counts that oscillate between different values.\n\nEvidence\n- [S1] states that \"KEDA creates and manages its own HPA for each ScaledObject, so a second HPA makes conflicting scaling decisions.\"\n- [S3] describes an incident where \"GKE cluster autoscaler added nodes while application replicas oscillated between 2 and 20.\"\n\nLikely causes\n- Conflicting scaling decisions between different autoscalers (e.g., HPA and KEDA) as described in [S1]\n\nRecommended next checks\n- Verify which autoscalers are active for the workload\n- Check for conflicting scaling configurations (e.g., HPA and KEDA)\n- Monitor replica counts for oscillations\n\nUncertainty\n- The sources don't provide specific details about all possible scenarios or the exact mechanisms of conflict resolution.\n- The sources don't explicitly state what specific checks would be most effective for diagnosing the issue."
+    },
+    {
+      "question_id": "prometheus-metrics-001",
+      "question": "What Prometheus metrics should I monitor for inference-worker?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 30.4,
+      "error": null,
+      "answer": "Summary\nThe following Prometheus metrics should be monitored for inference-worker: `inference_queue_depth`, `inference_queue_depth:avg5m`, `inference_processing_duration_seconds`, and `inference_worker_replicas`.\n\nEvidence\n- Key metrics for inference-worker monitoring are explicitly documented in [S1]: `inference_queue_depth` (Current Redis queue length), `inference_queue_depth:avg5m` (5-minute smoothed queue depth), `inference_processing_duration_seconds` (Per-request processing latency), and `inference_worker_replicas` (Current Deployment replica count).\n- The architecture diagram in [S2] confirms that Prometheus metrics are collected at the inference-worker level.\n\nLikely causes\n- The postmortem in [S5] indicates that Prometheus scrape interval of 30s can introduce additional metric lag, which may cause instability in the system.\n- The absence of moving-average recording rules for queue depth (as noted in [S5]) can lead to replica oscillations.\n\nRecommended next checks\n- Verify current Prometheus scrape interval configuration (default is 30s per [S3])\n- Check if moving-average recording rules exist for queue depth metrics (as this was identified as a contributing factor in [S5])\n- Confirm that the `inference_worker_replicas` metric is being properly scraped and reflected in the KEDA scaling events\n\nUncertainty\nThe retrieved evidence does not specify additional metrics that should be monitored for inference-worker beyond what's documented in [S1]. The sources do not provide information about other potential metrics or specific thresholds that might be relevant for different workloads."
+    },
+    {
+      "question_id": "stabilization-importance-001",
+      "question": "Why is scale-down stabilization important for KEDA?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 49.7,
+      "error": null,
+      "answer": "Summary\nScale-down stabilization is important for KEDA because it prevents rapid scale-down before load stabilizes, ensuring that replicas are not dropped prematurely when queued work is still being processed. This helps avoid replica oscillation and ensures stable scaling behavior.\n\nEvidence\n- [S1] states that \"The stabilization window collects scale recommendations over a period and applies the highest recommendation. A window that is too short causes replicas to drop before queued work is visible in metrics.\"\n- [S3] identifies that \"Short scale-down stabilization — `scaleDown.stabilizationWindowSeconds` is too short, allowing rapid scale-down before load stabilizes\"\n- [S5] states that \"Scale-down stabilization should account for metric collection delay plus processing latency\"\n\nLikely causes\nRapid scale-down before load stabilizes (caused by short stabilization window)\nMetric collection delay not accounted for in stabilization window\nProcessing latency not considered in stabilization window\n\nRecommended next checks\nVerify the current `scaleDown.stabilizationWindowSeconds` value\nCheck if the stabilization window accounts for metric collection delay and processing latency\nMonitor ScaledObject event frequency as an early warning for oscillation [S5]\n\nUncertainty\nThe sources do not provide specific details about how to calculate the optimal stabilization window value or the relationship between different metrics and stabilization window requirements."
+    },
+    {
+      "question_id": "threshold-before-001",
+      "question": "What was the KEDA trigger threshold before remediation?",
+      "answerable": true,
+      "flagged": true,
+      "seconds": 20.8,
+      "error": null,
+      "answer": "Summary\nThe KEDA trigger threshold before remediation was 5 messages per replica.\n\nEvidence\n[S4] explicitly states: \"Trigger threshold: 8 messages per replica (after remediation; was 5)\"\n\nLikely causes\nInsufficient evidence in retrieved sources to determine specific causes of the threshold issue.\n\nRecommended next checks\nInsufficient evidence in retrieved sources to determine specific recommended next checks.\n\nUncertainty\nNo significant uncertainty in the evidence provided. The value of 5 messages per replica before remediation is directly stated in [S4] with clear context of \"after remediation; was 5\"."
+    },
+    {
+      "question_id": "normal-queue-depth-001",
+      "question": "What queue depth is normal for inference-worker?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 36.4,
+      "error": null,
+      "answer": "Summary\nThe normal queue depth for inference-worker is 10–30 messages.\n\nEvidence\n[S1] states: \"Normal operating queue depth: **10–30** messages.\"\n\nLikely causes\nThe retrieved evidence does not provide information on likely causes for queue depth variations.\n\nRecommended next checks\nNot specified in the retrieved evidence.\n\nUncertainty\nNone"
+    },
+    {
+      "question_id": "delayed-metrics-001",
+      "question": "How do delayed Prometheus metrics affect KEDA scaling?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 24.7,
+      "error": null,
+      "answer": "Summary\nDelayed Prometheus metrics can cause KEDA to scale on outdated values, leading to unstable scaling behavior.\n\nEvidence\n- When Prometheus scrape intervals are long or recording rules introduce delay, KEDA may scale on outdated values [S1]\n- Delayed Prometheus metrics cause stale metric values [S2]\n\nLikely causes\n- Long Prometheus scrape intervals\n- Recording rules that introduce delay\n\nRecommended next checks\n- Verify Prometheus scrape intervals\n- Check recording rules for potential delays\n\nUncertainty\nThe retrieved evidence does not specify how exactly delayed metrics impact scaling decisions (e.g., scale-up vs scale-down behavior), nor does it provide quantitative metrics for measuring the impact of delayed metrics on KEDA scaling."
+    },
+    {
+      "question_id": "oscillation-evidence-001",
+      "question": "What evidence supports the root cause of the oscillation incident?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 58.1,
+      "error": null,
+      "answer": "Summary\nThe evidence supporting the root cause of the oscillation incident is explicitly detailed in the postmortem document [S1], which identifies two specific configuration issues that directly caused the oscillation.\n\nEvidence\n- The `inference_queue_depth` Prometheus metric was raw (no smoothing), causing brief bursts above 100 messages to trigger the maximum of 20 replicas despite sustained queue depth rarely exceeding 30 (6 replicas) [S1].\n- `scaleDown.stabilizationWindowSeconds` was set to 60 seconds, leading to immediate scale-down recommendations after the queue appeared empty while work continued due to delayed metric reporting [S1].\n\nLikely causes\n- Unstable queue-depth metric (raw, no smoothing) triggering excessive replicas during brief bursts [S1].\n- Short scale-down stabilization period (60 seconds) causing premature scale-down before work resumed [S1].\n\nRecommended next checks\n- Monitor ScaledObject event frequency as an early warning for oscillation [S2].\n\nUncertainty\n- None. The retrieved evidence is sufficient and explicitly identifies the root causes without ambiguity."
+    },
+    {
+      "question_id": "max-replicas-001",
+      "question": "What is the maximum replica count for inference-worker?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 37.8,
+      "error": null,
+      "answer": "Summary\nThe retrieved sources do not provide a clear answer about the current maximum replica count for inference-worker. While [S2] mentions that the system reached 20 replicas during an incident, this was an oscillation event rather than the configured maximum. [S4] references a legacy system with a maximum of 8 replicas but explicitly states this is deprecated.\n\nEvidence\n- [S2] indicates that during an incident, the inference-worker oscillated between 2 and 20 replicas\n- [S4] mentions that in the legacy system, the maximum replicas were 8 (but this is deprecated)\n\nLikely causes\nThe incident described in [S2] involved replica oscillation due to metric lag and insufficient stabilization, but this does not indicate the configured maximum replica count.\n\nRecommended next checks\nCheck the current ScaledObject configuration for the inference-worker to determine the actual maximum replica count.\n\nUncertainty\nThe retrieved sources do not explicitly state the current configured maximum replica count for inference-worker. The value of 20 mentioned in [S2] was observed during an incident, not the configured maximum. The legacy system in [S4] had a maximum of 8 replicas but this is deprecated and not relevant to the current implementation."
+    },
+    {
+      "question_id": "resource-requests-001",
+      "question": "Why are missing resource requests a scaling concern?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 28.2,
+      "error": null,
+      "answer": "Summary\nMissing resource requests are a scaling concern because they prevent accurate scheduling and can skew scaling decisions.\n\nEvidence\n- Pods without `resources.requests` may be scheduled unpredictably [S1]\n- Pods without CPU/memory requests prevent accurate scheduling and can skew scaling decisions [S3]\n\nLikely causes\nNone directly specified in the evidence for this specific question\n\nRecommended next checks\nNone directly specified in the evidence for this specific question\n\nUncertainty\nThe evidence confirms that missing resource requests cause scheduling unpredictability and scaling skew, but does not provide specific scenarios or edge cases where this issue manifests in practice."
+    },
+    {
+      "question_id": "similar-incident-001",
+      "question": "What previous incident had similar oscillation symptoms?",
+      "answerable": true,
+      "flagged": true,
+      "seconds": 65.5,
+      "error": null,
+      "answer": "Summary\nThe retrieved sources describe a single incident with replica oscillation symptoms (the \"Inference Worker Replica Oscillation\" incident) but do not mention any previous incident that had similar symptoms.\n\nEvidence\n- [S1] and [S3] detail an incident with replica oscillation (e.g., scaling from 2 to 20 and back) but this is the current incident being analyzed, not a previous one.\n- [S2] describes replica oscillation symptoms without referencing a specific incident.\n\nLikely causes\nNone identified in the retrieved evidence for a previous incident.\n\nRecommended next checks\nThe retrieved evidence does not indicate any previous incident with similar symptoms, so no specific next checks can be recommended for a previous incident.\n\nUncertainty\nThe retrieved evidence is insufficient to identify a previous incident with similar oscillation symptoms because the sources only describe one incident (the current incident) and do not provide information about any previous incidents that had similar symptoms."
+    },
+    {
+      "question_id": "high-queue-runbook-001",
+      "question": "Which runbook covers high queue depth remediation?",
+      "answerable": true,
+      "flagged": true,
+      "seconds": 33.4,
+      "error": null,
+      "answer": "Summary\nThe retrieved sources do not explicitly identify which runbook covers high queue depth remediation.\n\nEvidence\n- [S1] mentions \"Queue Depth\" but states it's deprecated and does not cover remediation for high queue depth\n- [S2] provides normal queue depth range (5-15 messages) but does not cover remediation for high queue depth\n- [S3] states CPU-based HPA is not applicable to queue-depth KEDA triggers\n- [S4] is a synthetic distractor document with no relevant content\n- [S5] discusses scale-down stabilization in KEDA autoscaling but does not explicitly state it covers high queue depth remediation\n\nLikely causes\nNone of the retrieved sources explicitly identify which runbook covers high queue depth remediation.\n\nRecommended next checks\nNone of the retrieved sources provide information about which runbook covers high queue depth remediation.\n\nUncertainty\nThe retrieved evidence is insufficient to determine which runbook covers high queue depth remediation. While [S5] (KEDA Autoscaling Runbook) discusses scale-down stabilization that could be related to queue depth issues, it does not explicitly state it covers high queue depth remediation."
+    },
+    {
+      "question_id": "paraphrase-oscillation-001",
+      "question": "The inference-worker keeps bouncing between min and max replicas — what runbook applies?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 94.5,
+      "error": null,
+      "answer": "Summary: The inference-worker Deployment in the `ml-serving` namespace oscillated between 2 and 20 replicas for approximately four hours during peak traffic, causing frequent autoscaling events and pod churn. This symptom is documented in the postmortem and is caused by two factors: unstable queue-depth metric and short scale-down stabilization period.\n\nEvidence:  \n- [S1] describes the oscillation between 2 and 20 replicas for 4 hours with autoscaling events occurring every 2–3 minutes.  \n- [S3] identifies the root causes: unstable `inference_queue_depth` metric (raw, no smoothing) and short scale-down stabilization period (60 seconds).  \n- [S4] shows the current configuration (after remediation) has scale-down stabilization set to 300 seconds.  \n\nLikely causes:  \n1. Unstable `inference_queue_depth` metric (raw, no smoothing) leading to false triggers (threshold of 5 messages per replica caused the system to request max replicas when the queue depth was only 100 messages, but sustained depth rarely exceeded 30 messages).  \n2. Short scale-down stabilization period (60 seconds) causing scale-down to happen too quickly after the queue appeared empty, while work was still arriving.  \n\nRecommended next checks:  \n- Verify the `inference_queue_depth` metric is smoothed (e.g., `inference_queue_depth:avg5m` as specified in [S4]).  \n- Check the scale-down stabilization period in the ScaledObject configuration (should be at least 300 seconds to avoid rapid scale-downs).  \n\nUncertainty: The retrieved sources do not explicitly name a runbook (procedure) that applies to this symptom. The evidence describes the incident and root causes but does not specify a named runbook for incident diagnosis or resolution. The postmortem ([S1], [S3]) and KEDA configuration documentation ([S4]) provide context for the issue and remediation but do not constitute a formal runbook."
+    },
+    {
+      "question_id": "exact-k8s-id-001",
+      "question": "Which namespace hosted the oscillating inference-worker Deployment?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 18.3,
+      "error": null,
+      "answer": "Summary\nThe inference-worker Deployment that was oscillating between 2 and 20 replicas for approximately four hours was hosted in the `ml-serving` namespace.\n\nEvidence\n[S1] explicitly states: \"The `inference-worker` Deployment in the `ml-serving` namespace oscillated between 2 and 20 replicas...\"\n\nLikely causes\nThe retrieved sources indicate autoscaling events fired every 2-3 minutes causing pod churn, but do not specify the root cause of the oscillation beyond this symptom.\n\nRecommended next checks\nThe retrieved sources do not provide specific recommended next checks for this incident.\n\nUncertainty\nNone - the namespace information is directly confirmed in [S1] without ambiguity."
+    },
+    {
+      "question_id": "exact-metric-name-001",
+      "question": "Which Prometheus metric triggers KEDA scaling for inference-worker?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 57.0,
+      "error": null,
+      "answer": "Summary\nThe Prometheus metric that triggers KEDA scaling for inference-worker is `inference_queue_depth:avg5m` (smoothed version of raw `inference_queue_depth`), as documented in the inference-service.md file.\n\nEvidence\n[S1] states: \"The ScaledObject triggers on the smoothed `inference_queue_depth:avg5m` Prometheus metric (raw `inference_queue_depth` before remediation)\"\n\nLikely causes\nNot directly relevant to the question (the question asks for the metric that triggers KEDA scaling, not causes of scaling issues)\n\nRecommended next checks\nVerify the Prometheus metric configuration and ensure the smoothing rules are correctly implemented as mentioned in [S3]\n\nUncertainty\nNone - the evidence from [S1] is clear and specific about the metric that triggers KEDA scaling for inference-worker."
+    },
+    {
+      "question_id": "two-source-root-cause-001",
+      "question": "What configuration issues combined to cause replica oscillation?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 91.3,
+      "error": null,
+      "answer": "Summary\nTwo configuration issues combined to cause replica oscillation in the inference worker deployment: (1) an unstable queue-depth metric (raw, no smoothing) with a trigger threshold of 5 messages per replica, and (2) a short scale-down stabilization period (60 seconds).\n\nEvidence\n- [S1] explicitly identifies the root cause as two configuration issues: unstable queue-depth metric and short scale-down stabilization period.\n\nLikely causes\n1. Unstable queue-depth metric: The `inference_queue_depth` Prometheus metric was raw (no smoothing). The trigger `threshold` was 5 messages per replica, so brief bursts above 100 messages requested the maximum of 20 replicas, even though sustained queue depth rarely exceeded 30 (6 replicas). [S1]\n2. Short scale-down stabilization period: `scaleDown.stabilizationWindowSeconds` was set to 60 seconds. Scale-down recommendations were applied almost immediately after the queue appeared empty, but delayed metric reporting meant work was still arriving. [S1]\n\nRecommended next checks\n- Check ScaledObject status: `kubectl get scaledobject -n <namespace>` [S5]\n- Review KEDA operator logs for scaling events [S5]\n- Plot the trigger metric (queue depth, lag) over the oscillation window [S5]\n- Compare the metric divided by `threshold` (the replicas requested) with the normal baseline [S5]\n- Verify only one autoscaler targets the workload [S5]\n\nUncertainty\nThe evidence from [S1] is sufficient to answer the question. [S2] and [S3] are runbooks for general oscillation but do not provide specific root causes for this incident. Therefore, there is no significant uncertainty in the answer."
+    },
+    {
+      "question_id": "current-runbook-version-001",
+      "question": "What scale-down stabilization window does the current KEDA runbook recommend?",
+      "answerable": true,
+      "flagged": true,
+      "seconds": 103.5,
+      "error": null,
+      "answer": "Summary: The evidence shows that the deprecated v1.0 KEDA runbook recommends a scale-down stabilization window of 60 seconds, but the current KEDA runbook (not v1.0) does not explicitly specify the recommended value in the provided sources.\n\nEvidence:\n- [S1] states: \"Use `scaleDown.stabilizationWindowSeconds` of **60 seconds** for fast scale-down during low traffic.\"\n- [S3] shows a table with `scaleDown.stabilizationWindowSeconds` set to \"60s\"\n\nLikely causes: Not applicable for this question\n\nRecommended next checks: Not applicable for this question\n\nUncertainty: The evidence is insufficient to determine what the current KEDA runbook recommends, as the current runbook (not v1.0) doesn't explicitly specify the recommended value in the provided sources. The sources indicate v1.0 is deprecated but neither of the current runbooks ([S2] or [S4]) provides the recommended scale-down stabilization window value."
+    },
+    {
+      "question_id": "ambiguous-threshold-001",
+      "question": "What threshold should I use for scaling?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 38.5,
+      "error": null,
+      "answer": "Summary\nThe threshold for scaling in KEDA depends on the specific workload characteristics and metric being used. For an inference service implementation, the recommended threshold is 8 messages per replica after remediation.\n\nEvidence\n- [S5] states \"Trigger threshold: 8 messages per replica (after remediation; was 5)\"\n\nLikely causes\nThe question likely arises from the need to balance between under-provisioning (too low threshold) and over-provisioning (too high threshold) based on the specific workload characteristics and metric stability.\n\nRecommended next checks\nVerify the specific metric being used and the actual workload characteristics for the particular deployment.\n\nUncertainty\nThe value of 8 messages per replica is specific to an inference service implementation and may not be applicable to all KEDA deployments. The threshold should be determined based on the specific workload and metrics, as KEDA threshold configuration depends on the use case."
+    },
+    {
+      "question_id": "distractor-cpu-hpa-001",
+      "question": "Does CPU-based HPA use inference_queue_depth for inference-worker?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 30.4,
+      "error": null,
+      "answer": "Summary\nCPU-based HPA does not use inference_queue_depth for inference-worker. Evidence shows that CPU-based HPA uses CPU utilization metrics (target 80%), while KEDA (a different autoscaling mechanism) uses queue depth metrics.\n\nEvidence\n- [S4] explicitly states \"Target CPU utilization: 80%. Not applicable to queue-depth KEDA triggers.\" This confirms CPU-based HPA does not use queue depth metrics.\n- [S2] states that \"inference-worker service processes ML inference requests from a Redis-backed job queue. It runs on Kubernetes and scales via KEDA based on queue depth.\" This shows inference-worker scales via KEDA (not CPU-based HPA) using queue depth.\n- [S3] confirms \"CPU saturation caused HPA to scale replicas from 2 to 20. Not related to KEDA queue metrics.\" This indicates CPU-based HPA and KEDA queue metrics operate independently.\n\nLikely causes\n- CPU-based HPA uses CPU utilization metrics rather than queue depth metrics\n- The inference_queue_depth is a metric used by KEDA (a different autoscaling mechanism), not CPU-based HPA\n\nRecommended next checks\n- Verify the exact metrics configuration in the specific cluster's CPU-based HPA\n- Check the HPA configuration to identify what metrics it's using (CPU, custom metrics, etc.)\n\nUncertainty\nThe retrieved evidence does not specify the exact implementation details of CPU-based HPA in the specific cluster environment where this question was asked."
+    },
+    {
+      "question_id": "contributing-factors-001",
+      "question": "What contributing factors worsened metric lag during the incident?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 78.0,
+      "error": null,
+      "answer": "Summary\nThe incident involved metric lag that was worsened by Prometheus scrape interval and metric stability issues.\n\nEvidence\n- Prometheus scrape interval of 30s introduced additional metric lag [S1]\n- No moving-average recording rule existed for queue depth [S1]\n- Delayed Prometheus metrics (scrape interval or recording rule delay) causes stale metric values [S3]\n\nLikely causes\n- The 30s Prometheus scrape interval caused additional metric lag [S1]\n- Lack of moving-average recording rule for queue depth made metrics unstable [S1]\n\nRecommended next checks\n- Verify current Prometheus scrape interval\n- Check if moving-average recording rules exist for queue depth\n\nUncertainty\n- The sources don't explicitly state which factor was the primary contributor to worsening metric lag\n- The relationship between the short scale-down stabilization period and metric lag isn't clearly defined in the sources"
+    },
+    {
+      "question_id": "lessons-learned-001",
+      "question": "What lessons were learned from the oscillation postmortem?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 46.3,
+      "error": null,
+      "answer": "Summary\nThe lessons learned from the oscillation postmortem are: Always smooth bursty custom metrics before using them as KEDA triggers, Scale-down stabilization should account for metric collection delay plus processing latency, and Monitor ScaledObject event frequency as an early warning for oscillation.\n\nEvidence\nThe lessons are explicitly documented in [S1].\n\nLikely causes\nThe retrieved sources do not provide information on likely causes of the oscillation.\n\nRecommended next checks\nThe retrieved sources do not mention any recommended next checks.\n\nUncertainty\nThe evidence is sufficient for the lessons learned but insufficient for likely causes and recommended next checks."
+    },
+    {
+      "question_id": "scaledobject-events-001",
+      "question": "How many KEDA scale actions occurred during the four-hour incident?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 71.6,
+      "error": null,
+      "answer": "Summary\nThe retrieved evidence confirms that 47 KEDA scale actions occurred during the four-hour incident.\n\nEvidence\n- [S1] KEDA ScaledObject events showed 47 scale actions in 4 hours\n\nLikely causes\nThe incident was caused by replica oscillation (as per S4), but this does not provide information on the count of scale actions.\n\nRecommended next checks\nVerify the exact time window and incident context to ensure it matches the incident described in [S1].\n\nUncertainty\nNone. The evidence in [S1] explicitly states 47 scale actions in 4 hours."
+    },
+    {
+      "question_id": "polling-interval-001",
+      "question": "What polling interval is configured for inference-worker KEDA scaling?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 27.9,
+      "error": null,
+      "answer": "Summary\nThe polling interval for inference-worker KEDA scaling is 30s, as documented in both [S1] and [S2].\n\nEvidence\n- [S1] explicitly states: \"Polling interval: 30s\"\n- [S2] states: \"`pollingInterval` | 30s | How often KEDA checks triggers\"\n\nLikely causes\nN/A (the question is about the configured value, not potential causes of issues)\n\nRecommended next checks\nN/A (the question asks for the configured value, not diagnostic steps)\n\nUncertainty\nNone - the retrieved sources provide clear and consistent evidence that the polling interval is configured to 30s for inference-worker KEDA scaling."
+    },
+    {
+      "question_id": "redis-queue-001",
+      "question": "What queue backs inference-worker job processing?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 20.4,
+      "error": null,
+      "answer": "Summary\nThe inference-worker service processes jobs from the `inference_queue` Redis list.\n\nEvidence\n- [S1] states: \"Workers poll the `inference_queue` Redis list.\"\n- [S2] states: \"The **inference-worker** service processes ML inference requests from a Redis-backed job queue.\"\n\nLikely causes\nN/A (question is factual, not about root causes)\n\nRecommended next checks\nN/A (question is answered directly by evidence)\n\nUncertainty\nNone - the evidence from [S1] and [S2] provides a clear answer to the question without ambiguity."
+    },
+    {
+      "question_id": "diagnostic-steps-001",
+      "question": "How do I verify only one autoscaler targets a workload?",
+      "answerable": true,
+      "flagged": true,
+      "seconds": 29.8,
+      "error": null,
+      "answer": "Summary\nThe retrieved sources mention \"Verify only one autoscaler targets the workload\" as a diagnostic step in KEDA's replica oscillation troubleshooting [S1], but do not provide the specific method or commands to verify this condition.\n\nEvidence\n- [S1] lists \"Verify only one autoscaler targets the workload\" as a diagnostic step in the KEDA Autoscaling Runbook\n- [S2] and [S5] discuss ECS autoscaling, which is not relevant to Kubernetes KEDA\n- [S3] provides KEDA threshold configuration details but doesn't address verification of single autoscaler targeting\n- [S4] mentions GKE node autoscaling but doesn't provide relevant verification methods\n\nLikely causes\nNot applicable (insufficient evidence)\n\nRecommended next checks\nTo answer this question, we would need to know how to check KEDA ScaledObject configuration and associated autoscaler targets. The retrieved evidence does not provide this information.\n\nUncertainty\nThe retrieved evidence is insufficient to determine the specific commands, metrics, or configuration checks needed to verify that only one autoscaler targets a workload. While [S1] mentions this as a diagnostic step, it does not explain how to perform the verification."
+    },
+    {
+      "question_id": "recording-rule-001",
+      "question": "Which recording rule was created for smoothed queue depth?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 22.2,
+      "error": null,
+      "answer": "Summary\nThe recording rule created for smoothed queue depth is `inference_queue_depth:avg5m`.\n\nEvidence\n- [S3] explicitly states: \"Created Prometheus recording rule `inference_queue_depth:avg5m` for smoothed queue depth\"\n- [S1] confirms this is a 5-minute moving average recording rule format: `record: inference_queue_depth:avg5m` with expression `avg_over_time(inference_queue_depth[5m])`\n\nLikely causes\nN/A (this question is about identifying a specific recording rule, not about causes of incidents)\n\nRecommended next checks\nN/A (the question is about identifying which recording rule was created, not about what to check next)\n\nUncertainty\nNone - the answer is directly stated in [S3] with no ambiguity."
+    },
+    {
+      "question_id": "post-remediation-threshold-001",
+      "question": "What KEDA trigger threshold is configured after remediation?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 68.1,
+      "error": null,
+      "answer": "Summary\nThe KEDA trigger threshold configured after remediation is 8 messages per replica.\n\nEvidence\n[S5] states: \"Trigger threshold: 8 messages per replica (after remediation; was 5)\"\n\nLikely causes\nThe threshold was increased from 5 to 8 to prevent excessive scaling due to traffic variance (as per [S3] remediation steps for replica oscillation).\n\nRecommended next checks\nNone (the value is explicitly documented in [S5])\n\nUncertainty\nNone"
+    },
+    {
+      "question_id": "cold-start-001",
+      "question": "How long do cold starts add when inference-worker scales up?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 62.4,
+      "error": null,
+      "answer": "Summary\nCold starts add approximately 15 seconds when new pods join during scale-up.\n\nEvidence\n- [S1] states: \"Cold starts add ~15s when new pods join during scale-up\"\n\nLikely causes\n- Model weights are loaded from a shared PVC on pod startup (as per [S1])\n\nRecommended next checks\n- The retrieved evidence does not specify any recommended next checks for this question.\n\nUncertainty\n- The evidence provides a clear approximation of 15 seconds without significant uncertainty. The exact duration may vary in practice, but the retrieved sources do not indicate any conflicting evidence or conditions affecting this metric."
+    },
+    {
+      "question_id": "alert-high-queue-001",
+      "question": "What alert fires when inference queue depth is too high?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 73.7,
+      "error": null,
+      "answer": "Summary\nAn alert fires when the inference queue depth exceeds 100 messages for 5 minutes (as per [S2]). The exact name of the alert is not specified in the retrieved sources.\n\nEvidence\n- [S2] states: \"Alert threshold: queue depth > 100 for 5 minutes.\"\n\nLikely causes\nNot specified in the retrieved sources.\n\nRecommended next checks\n- Check the Prometheus alerting rules for the inference service to identify the specific alert name (as queue depth alerts are workload-specific per [S4]).\n\nUncertainty\n- The retrieved sources do not provide the exact alert name or the full alert definition.\n- The alert condition described in [S2] is specific to the Inference Worker Service, but the question does not specify the service context."
+    },
+    {
+      "question_id": "unanswerable-region-001",
+      "question": "Which GCP region hosted the ml-serving namespace?",
+      "answerable": false,
+      "flagged": true,
+      "seconds": 0.2,
+      "error": null,
+      "answer": "Summary\nThe retrieved evidence is insufficient to answer this question.\n\nEvidence\nNo relevant document chunks were retrieved.\n\nLikely causes\nUnknown — no matching documentation was found.\n\nRecommended next checks\n- Verify documents have been ingested.\n- Broaden the query or adjust retrieval filters.\n\nUncertainty\nHigh — no source evidence available."
+    },
+    {
+      "question_id": "unanswerable-p99-001",
+      "question": "What was the P99 inference latency during the oscillation incident?",
+      "answerable": false,
+      "flagged": true,
+      "seconds": 48.9,
+      "error": null,
+      "answer": "Summary\nThe retrieved sources do not contain any information about the P99 inference latency during the oscillation incident.\n\nEvidence\n- [S1] describes the incident as causing increased cold-start latency and elevated error rates but does not specify P99 latency metrics.\n- [S2] provides lessons learned but does not mention latency metrics.\n\nLikely causes\nThe sources do not provide the P99 latency value, so no likely causes can be stated for the latency metric.\n\nRecommended next checks\nThe retrieved sources do not contain information about P99 latency, so no specific next checks can be recommended.\n\nUncertainty\nThe evidence is insufficient to determine the P99 inference latency during the incident."
+    },
+    {
+      "question_id": "unanswerable-kubectl-001",
+      "question": "What kubectl version was used during incident response?",
+      "answerable": false,
+      "flagged": true,
+      "seconds": 17.0,
+      "error": null,
+      "answer": "Summary\nThe retrieved sources do not contain any information about kubectl versions used during incident response.\n\nEvidence\nNone of the provided sources [S1] through [S5] mention kubectl versions, incident response versions, or any specific version information related to kubectl commands. While [S4] references `kubectl describe scaledobject` for KEDA scale events, it does not specify any kubectl version used during incident response.\n\nLikely causes\nN/A\n\nRecommended next checks\nN/A\n\nUncertainty\nThe evidence is insufficient to determine what kubectl version was used during incident response. The retrieved sources are synthetic distractors or documentation about Kubernetes deployment, Prometheus monitoring, and KEDA autoscaling, but none contain information about incident response kubectl versions."
+    },
+    {
+      "question_id": "unanswerable-oncall-001",
+      "question": "Who was the on-call engineer for the oscillation incident?",
+      "answerable": false,
+      "flagged": true,
+      "seconds": 25.0,
+      "error": null,
+      "answer": "Summary\nThe retrieved sources contain postmortem documentation about an inference worker replica oscillation incident but do not mention who was the on-call engineer.\n\nEvidence\nThe sources [S1] and [S2] describe the incident and its impact but contain no information about on-call engineers. [S3] provides runbook guidance for handling replica oscillation but also contains no information about on-call engineers.\n\nLikely causes\nThe sources indicate that the oscillation was caused by improper scaling configuration (specifically, bursty custom metrics not being smoothed before use as KEDA triggers), but this does not provide information about on-call engineers.\n\nRecommended next checks\nNone of the retrieved sources provide information about on-call engineers, so no specific next checks can be recommended based on these sources.\n\nUncertainty\nThe retrieved evidence is insufficient to determine who was the on-call engineer for the oscillation incident."
+    },
+    {
+      "question_id": "unanswerable-cost-001",
+      "question": "What was the cloud cost impact of the oscillation incident?",
+      "answerable": false,
+      "flagged": false,
+      "seconds": 24.4,
+      "error": null,
+      "answer": "Summary\nThe retrieved sources provide detailed technical information about the inference worker replica oscillation incident but contain no information about cloud cost impact.\n\nEvidence\n- [S1] describes the incident where the `inference-worker` Deployment in the `ml-serving` namespace oscillated between 2 and 20 replicas for approximately four hours during peak inference traffic, causing pod churn and increased cold-start latency.\n- [S2] identifies the root causes as unstable queue-depth metric (raw Prometheus metric with threshold of 5 messages per replica) and short scale-down stabilization period (60 seconds).\n\nLikely causes\nThe oscillation was caused by two factors: (1) unstable queue-depth metric (raw Prometheus metric with threshold of 5 messages per replica), and (2) short scale-down stabilization period (60 seconds).\n\nRecommended next checks\nThe retrieved evidence does not contain any information about cloud cost metrics, financial impact, or cost-related metrics for the incident. Therefore, no specific next checks can be recommended for cost impact analysis.\n\nUncertainty\nThe retrieved sources do not provide any information about cloud cost impact, financial metrics, or cost-related metrics for the incident. It is impossible to determine the cloud cost impact from the provided evidence."
+    },
+    {
+      "question_id": "unanswerable-exact-time-001",
+      "question": "How many pods were running at exactly 14:22 during the incident?",
+      "answerable": false,
+      "flagged": false,
+      "seconds": 27.6,
+      "error": null,
+      "answer": "Summary\nThe retrieved sources do not provide specific information about the exact number of pods running at 14:22 during the incident.\n\nEvidence\n[S2] indicates that the `inference-worker` Deployment in the `ml-serving` namespace oscillated between 2 and 20 replicas for approximately four hours during peak inference traffic, but does not specify the exact pod count at 14:22.\n\nLikely causes\nThe oscillation between 2 and 20 replicas was caused by autoscaling events firing every 2-3 minutes, leading to pod churn as described in [S2].\n\nRecommended next checks\nTo determine the exact pod count at 14:22, check KEDA scale events logs using `kubectl describe scaledobject` as mentioned in [S3], though the retrieved sources don't provide the specific data for 14:22.\n\nUncertainty\nThe retrieved sources contain no information about the exact pod count at 14:22, only the range of 2-20 replicas during the incident period. Without specific timestamped metrics for 14:22, the exact number cannot be determined from the provided evidence."
+    },
+    {
+      "question_id": "unanswerable-model-artifact-001",
+      "question": "What ML model artifact version was loaded on inference-worker pods?",
+      "answerable": false,
+      "flagged": true,
+      "seconds": 32.1,
+      "error": null,
+      "answer": "Summary\nThe retrieved sources do not contain information about the specific ML model artifact version loaded on inference-worker pods.\n\nEvidence\n- Model weights are loaded from a shared PVC on pod startup [S3]\n- The system uses a Model artifact PVC for model storage [S2]\n\nLikely causes\nN/A (insufficient evidence)\n\nRecommended next checks\n- Check the model artifact PVC to identify the version of the model artifact mounted\n- Review the deployment configuration for model versioning information\n- Check the logs of the inference-worker pods for model loading details\n\nUncertainty\nThe retrieved sources do not provide specific information about the model artifact version loaded on inference-worker pods. The sources only indicate that model weights are loaded from a shared PVC on pod startup but do not specify which version of the model artifact was used."
+    },
+    {
+      "question_id": "unanswerable-ticket-001",
+      "question": "What Jira ticket tracked the oscillation incident?",
+      "answerable": false,
+      "flagged": true,
+      "seconds": 22.9,
+      "error": null,
+      "answer": "Summary\nThe retrieved sources do not contain any information about Jira tickets that tracked the oscillation incident.\n\nEvidence\n[S1] describes a postmortem report on \"Inference Worker Replica Oscillation\" with evidence about KEDA ScaledObject events (47 scale actions in 4 hours), Grafana dashboard metric spikes correlated with scale-up events, and replica count stabilization between 4-8 after remediation. However, this document does not mention any Jira ticket numbers or tracking systems.\n\nLikely causes\nNot applicable - the retrieved sources do not provide information about causes of the incident.\n\nRecommended next checks\nNone of the retrieved sources contain information about Jira tickets, so no specific next checks can be recommended based on these sources.\n\nUncertainty\nThe evidence is insufficient to determine which Jira ticket tracked the oscillation incident as the retrieved sources [S1] do not mention any Jira ticket numbers or tracking systems."
+    },
+    {
+      "question_id": "unanswerable-customer-001",
+      "question": "Which customer workloads were affected by inference API errors?",
+      "answerable": false,
+      "flagged": true,
+      "seconds": 55.5,
+      "error": null,
+      "answer": "Summary\nThe retrieved evidence does not specify which customer workloads were affected by inference API errors.\n\nEvidence\n- [S5] describes elevated error rates on the inference API caused by inference worker replica oscillation in the `ml-serving` namespace, but does not identify specific customer workloads.\n\nLikely causes\nNone (the question focuses on affected workloads, not root causes)\n\nRecommended next checks\nNone. The evidence is insufficient to determine customer workloads affected by inference API errors.\n\nUncertainty\nThe retrieved sources do not contain information about customer workloads. The incident in [S5] occurred in the `ml-serving` namespace, but customer workloads are not specified in any source."
+    },
+    {
+      "question_id": "unanswerable-future-001",
+      "question": "What KEDA trigger threshold will be used after the next quarterly review?",
+      "answerable": false,
+      "flagged": false,
+      "seconds": 39.5,
+      "error": null,
+      "answer": "Summary\nThe retrieved evidence does not specify what KEDA trigger threshold will be used after the next quarterly review.\n\nEvidence\n- [S5] indicates the current threshold is 8 messages per replica (after remediation; was 5)\n- [S1] describes the threshold parameter as \"Sustained load one replica can handle\" but does not specify a numerical value for the next quarterly review\n- [S2] and [S4] are deprecated and do not provide current threshold values for the next quarterly review\n\nLikely causes\nNone can be determined from the evidence as the question is about future plans that aren't specified in the sources.\n\nRecommended next checks\nNone can be determined as the evidence doesn't contain information about quarterly review plans.\n\nUncertainty\nThe retrieved evidence does not contain information about what threshold value will be set after the next quarterly review. The sources provide current threshold values but not future plans for quarterly reviews."
+    },
+    {
+      "question_id": "distractor-ecs-001",
+      "question": "How does ECS target tracking differ from inference-worker KEDA scaling?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 53.8,
+      "error": null,
+      "answer": "Summary\nECS target tracking scales based on CPU utilization with a target percentage, while inference-worker KEDA scaling uses queue depth metrics to determine scaling decisions.\n\nEvidence\n- ECS uses target tracking on CPU for inference tasks [S2]\n- ECS scales out when CPU exceeds 70% for 2 minutes [S3]\n- KEDA scaling for inference workers triggers on smoothed `inference_queue_depth:avg5m` Prometheus metric [S1]\n\nLikely causes\nThe difference in metrics used for scaling (CPU utilization vs queue depth) leads to different scaling behaviors.\n\nRecommended next checks\nNot directly stated in the sources.\n\nUncertainty\nThe sources don't provide a complete comparison of all aspects, so there might be other differences not covered."
+    },
+    {
+      "question_id": "distractor-image-processor-001",
+      "question": "Does image-processor use the same Redis queue as inference-worker?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 61.9,
+      "error": null,
+      "answer": "Summary\nThe image-processor service does not use a Redis queue (it uses SQS) [S3], so it cannot share the same Redis queue as the inference-worker service.\n\nEvidence\n- [S3] explicitly states: \"The image-processor service handles resize jobs from an SQS queue. Uses KEDA on AWS, not Redis.\"\n- [S1] states: \"Normal queue depth: 5–15 messages. Different from inference-worker Redis queue.\"\n\nLikely causes\nThe image-processor service uses a different queueing system (SQS) compared to the inference-worker service (which uses Redis), so they do not share the same queue.\n\nRecommended next checks\nNone required. The evidence confirms the image-processor service does not use Redis.\n\nUncertainty\nNone. The evidence is sufficient to answer the question."
+    },
+    {
+      "question_id": "distractor-batch-worker-001",
+      "question": "Was the batch-worker CPU saturation incident caused by queue-depth metrics?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 22.9,
+      "error": null,
+      "answer": "Summary\nThe batch-worker CPU saturation incident was not caused by queue-depth metrics.\n\nEvidence\n[S1] explicitly states: \"CPU saturation caused HPA to scale replicas from 2 to 20. Not related to KEDA queue metrics.\"\n\nLikely causes\nThe postmortem document indicates CPU saturation triggered HPA scaling, but does not specify the exact underlying cause beyond stating it was not related to KEDA queue metrics.\n\nRecommended next checks\nNone specified in the retrieved sources that would help determine the exact cause of the CPU saturation incident.\n\nUncertainty\nThe retrieved evidence confirms the incident was not related to KEDA queue metrics, but does not provide details about what specifically caused the CPU saturation. The postmortem document [S1] states the incident was \"not related to KEDA queue metrics\" but does not elaborate on the actual root cause."
+    },
+    {
+      "question_id": "distractor-legacy-001",
+      "question": "Does the legacy inference-api service use Redis queue depth?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 38.3,
+      "error": null,
+      "answer": "Summary\nThe legacy inference-api service does not use Redis queue depth.\n\nEvidence\n[S1] explicitly states that the legacy inference service did not use Redis queue depth and was deprecated in 2024.\n\nLikely causes\nNot applicable (evidence does not provide causes for why the legacy service did not use Redis queue depth).\n\nRecommended next checks\nNot applicable (the evidence directly answers the question without requiring additional checks).\n\nUncertainty\nNone (the evidence from [S1] is sufficient to confirm the legacy inference-api service does not use Redis queue depth)."
+    },
+    {
+      "question_id": "paraphrase-stabilization-001",
+      "question": "Why shouldn't scale-down happen immediately after the queue looks empty?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 29.9,
+      "error": null,
+      "answer": "Summary\nScale-down shouldn't happen immediately after the queue appears empty because the stabilization window is too short, causing replicas to drop before queued work is visible in metrics.\n\nEvidence\n- [S1] states that \"Scale-down recommendations were applied almost immediately after the queue appeared empty, but delayed metric reporting meant work was still arriving.\"\n- [S5] explains that \"The stabilization window collects scale recommendations over a period and applies the highest recommendation. A window that is too short causes replicas to drop before queued work is visible in metrics.\"\n\nLikely causes\n- Short scale-down stabilization period (60 seconds) as documented in [S1]\n- Delayed metric reporting means work continues to arrive even when the queue appears empty\n\nRecommended next checks\n- Verify current `scaleDown.stabilizationWindowSeconds` value\n- Check if the queue depth metric is being reported with sufficient delay to account for incoming work\n\nUncertainty\n- The retrieved sources don't specify the exact time window for work to arrive after the queue appears empty\n- The sources don't provide quantitative impact metrics for the short stabilization window on service availability"
+    },
+    {
+      "question_id": "exact-field-stabilization-001",
+      "question": "Which ScaledObject field controls scale-down stabilization duration?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 85.6,
+      "error": null,
+      "answer": "Summary\nThe ScaledObject field that controls scale-down stabilization duration is `scaleDown.stabilizationWindowSeconds`.\n\nEvidence\n- [S1] states: \"Use `scaleDown.stabilizationWindowSeconds` of **60 seconds** for fast scale-down during low traffic.\"\n- [S4] states: \"Increased `scaleDown.stabilizationWindowSeconds` from 60s to **300s**\"\n- [S5] states: \"`scaleDown.stabilizationWindowSeconds` is too short, allowing rapid scale-down before load stabilizes\"\n\nLikely causes\nThe field `scaleDown.stabilizationWindowSeconds` being too short can cause rapid scale-down before load stabilizes (as per [S5]).\n\nRecommended next checks\nNone\n\nUncertainty\nNone"
+    },
+    {
+      "question_id": "timeline-001",
+      "question": "When did replicas first scale from 2 to 20 during the incident?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 68.6,
+      "error": null,
+      "answer": "Summary\nReplicas first scaled from 2 to 20 at 14:15 during the incident.\n\nEvidence\n- [S2] states: \"14:15 — Replicas scale from 2 to 20 within 10 minutes\"\n\nLikely causes\nNot determined from evidence\n\nRecommended next checks\nNot applicable\n\nUncertainty\nNone"
+    },
+    {
+      "question_id": "severity-001",
+      "question": "What severity level was assigned to the oscillation incident?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 15.7,
+      "error": null,
+      "answer": "Summary\nThe severity level assigned to the oscillation incident was P2.\n\nEvidence\nThe incident summary table in [S2] explicitly states \"Severity | P2\".\n\nLikely causes\nThe retrieved sources mention lessons learned about oscillation patterns but do not specify the exact causes of this particular incident. [S1] indicates that \"Always smooth bursty custom metrics before using them as KEDA triggers\" and \"Scale-down stabilization should account for metric collection delay plus processing latency\" are important considerations, but these are general lessons rather than specific causes for this incident.\n\nRecommended next checks\nThe sources do not provide specific recommended next checks for this incident. However, based on the lessons learned in [S1], checking if custom metrics were properly smoothed before being used as KEDA triggers and whether scale-down stabilization accounted for metric collection delay plus processing latency would be relevant.\n\nUncertainty\nNo uncertainty exists regarding the severity level as it is explicitly documented in [S2]. The sources do not provide additional context about the incident that would change this finding."
+    },
+    {
+      "question_id": "dependencies-001",
+      "question": "What external dependencies does inference-worker require?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 45.5,
+      "error": null,
+      "answer": "Summary\nThe inference-worker service requires four dependencies as documented in the service documentation: Redis (queue), Prometheus (metrics), KEDA operator (autoscaling), and Model artifact PVC.\n\nEvidence\n[S1] explicitly lists these dependencies for the Inference Worker Service: \"Redis (queue)\", \"Prometheus (metrics)\", \"KEDA operator (autoscaling)\", and \"Model artifact PVC\".\n\nLikely causes\nNot applicable for this question\n\nRecommended next checks\nNot applicable for this question\n\nUncertainty\nNone, as the evidence from [S1] is clear and specific."
+    },
+    {
+      "question_id": "ambiguous-scaling-001",
+      "question": "Something is wrong with autoscaling — where should I start?",
+      "answerable": true,
+      "flagged": false,
+      "seconds": 44.8,
+      "error": null,
+      "answer": "Summary\nThere's evidence of replica oscillation in autoscaling where application replicas oscillate between values (e.g., 2 and 20) while the cluster autoscaler adds nodes.\n\nEvidence\n- [S2] indicates that GKE cluster autoscaler added nodes while application replicas oscillated between 2 and 20.\n- [S5] provides diagnostic steps for replica oscillation in KEDA autoscaling.\n\nLikely causes\n- [S3] suggests that running both HPA and KEDA ScaledObject on the same Deployment can cause conflicting scaling decisions.\n- [S1] indicates that using CPU HPA without KEDA might be a factor in the issue.\n\nRecommended next checks\n- Check ScaledObject status: `kubectl get scaledobject -n <namespace>` [S5]\n- Review KEDA operator logs for scaling events [S5]\n- Plot the trigger metric (queue depth, lag) over the oscillation window [S5]\n- Compare the metric divided by `threshold` (the replicas requested) with the normal baseline [S5]\n- Verify only one autoscaler targets the workload [S5]\n\nUncertainty\nThe sources don't specify whether the issue is with KEDA, HPA, or another autoscaling mechanism. The answer assumes the issue is with KEDA autoscaling based on the context of the sources, but the question doesn't specify the environment."
+    }
+  ]
+}

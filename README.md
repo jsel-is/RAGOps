@@ -1,122 +1,132 @@
 # RAGOps
 
-Retrieval-Augmented Generation for Kubernetes and MLOps incident diagnosis.
+[![CI](https://github.com/jsel-is/RAGOps/actions/workflows/ci.yml/badge.svg)](https://github.com/jsel-is/RAGOps/actions/workflows/ci.yml)
 
-RAGOps ingests operational documentation (runbooks, postmortems, manifests, alert descriptions) and answers evidence-based questions with source citations. The focus is **production RAG engineering**: measurable retrieval quality, observability, and a domain-relevant corpus.
+Ask questions about Kubernetes incidents and get answers with citations from runbooks, postmortems and service docs.
 
-**Live demo artifacts:** [`demo/`](demo/) (search/ask JSON + full evaluation report from `make demo`)
+RAGOps is a retrieval-augmented generation (RAG) service built in plain Python: FastAPI, Qdrant, Sentence Transformers and a local LLM through Ollama. The worked example is a KEDA autoscaling incident in which a worker flaps between 2 and 20 replicas.
 
+**Scope:** RAGOps searches documentation. It does not connect to a cluster or read live metrics, and the 14 documents it ships with are synthetic, including distractors and one deprecated runbook.
 
-| Theme | How RAGOps demonstrates it |
-|-------|---------------------------|
-| **Rigorous evaluation** | 53-question golden set, graded relevance, answerability checks, failure taxonomy — [full methodology](docs/METHODOLOGY.md) |
-| **Honest failure analysis** | Source Hit@5 ~76% but chunk Hit@5 ~32%; dominant mode is `wrong_section` — reported, not hidden |
-| **No LLM-as-judge** | Objective retrieval metrics; avoids non-reproducible auto-scores |
-| **Grounded generation** | Mandatory citations, `Uncertainty` section, explicit insufficient-evidence handling |
-| **Untrusted retrieval** | Prompt treats source docs as evidence, not instructions (prompt-injection awareness) |
+## Quick start
 
+You need Docker, Python 3.12+ and [Ollama](https://ollama.com).
 
-| Area | What this repo shows |
-|------|----------------------|
-| **RAG as a system** | Separate ingest, retrieve, generate, and evaluate stages — not a single opaque chain |
-| **Offline evaluation** | 53-question golden set with distractors, graded relevance, and answerability checks — no LLM-as-judge |
-| **Operational domain** | KEDA replica oscillation, HPA vs KEDA, metric smoothing, postmortem remediation |
-| **Production hygiene** | FastAPI service, Docker Compose, Prometheus metrics, pytest + mypy + ruff, CI |
-| **Honest metrics** | Reports source-level *and* chunk-level retrieval; discusses failure modes openly |
+```bash
+cp .env.example .env
+ollama pull qwen3:4b
+docker compose up --build --detach --wait
+```
+
+```bash
+curl -X POST localhost:8000/ingest -H 'Content-Type: application/json' -d '{"force": true}'
+```
+
+```bash
+curl -X POST localhost:8000/ask -H 'Content-Type: application/json' \
+  -d '{"question": "Why did the inference worker oscillate between 2 and 20 replicas?"}'
+```
+
+On Linux, start Ollama with `OLLAMA_HOST=0.0.0.0` so the container can reach it.
+
+| Endpoint | Purpose |
+|----------|---------|
+| `POST /ingest` | Load, chunk, embed and store the documents |
+| `POST /search` | Retrieval only, to inspect the evidence |
+| `POST /ask` | Retrieval plus a cited answer |
+| `GET /health` | API and Qdrant status |
+| `GET /metrics` | Prometheus metrics |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Docs[Documents] --> Loader
-    Loader --> Chunker
-    Chunker --> Embed[Embedding Model]
+    Docs[Documents] --> Chunker
+    Chunker --> Embed[Embedding model]
     Embed --> Qdrant[(Qdrant)]
-    Query[User Query] --> Retriever
-    Retriever --> Embed
-    Retriever --> Qdrant
-    Retriever --> Context[Retrieved Context]
-    Context --> Ollama[Ollama LLM]
-    Ollama --> Answer[Cited Answer]
+    Query[Question] --> Search[Vector search]
+    Qdrant --> Search
+    Search --> Rerank[Lexical rerank]
+    Rerank --> Diversity[Dedupe and cap per source]
+    Diversity --> Ollama[Ollama LLM]
+    Ollama --> Answer[Cited answer]
 ```
 
-**Pipeline stages (separate modules):**
+1. **Ingestion** splits Markdown on headings and YAML on resources. Each chunk keeps its parent headings, so it still says which service or incident it belongs to.
+2. **Retrieval** takes 20 candidates from Qdrant, reranks them by word overlap, removes near-duplicates and returns at most 2 chunks per document.
+3. **Generation** answers only from those chunks, cites them as `[S1]` and states what is uncertain.
+4. **Evaluation** scores retrieval and missing-evidence detection separately.
 
-1. **Ingestion** — load, structure-aware chunk, embed, store in Qdrant
-2. **Retrieval** — embed query, vector search, deduplicate, cap per-source diversity, assign citation labels `[S1]…`
-3. **Generation** — Ollama produces structured answers from retrieved context only
-4. **Evaluation** — retrieval metrics without an LLM judge
-
-#
 ## Evaluation
 
-Retrieval evaluation is **separate from generation**. It measures whether the right evidence is retrieved, not whether the LLM writes a good answer. This is deliberate: generation quality without grounded retrieval is not trustworthy for incident diagnosis.
+The test set has 53 questions: 43 answerable from the documents and 10 that are not.
 
-### Latest results (`make demo`, 53 questions)
+### Retrieval
 
-| Metric | Value | Threshold | Notes |
-|--------|-------|-----------|-------|
-| Source Hit@1 | 0.15 | 0.10 | Right *file* ranked first ~15% of the time |
-| Source Hit@5 | 0.76 | 0.70 | Right file in top-5 ~76% |
-| Source Recall@5 | 0.75 | 0.70 | Fraction of expected sources found |
-| MRR | 0.55 | 0.50 | Mean reciprocal rank of first relevant source |
-| Chunk Hit@5 | 0.32 | — | Right *section* in top-5 (stricter) |
-| Unique-source Recall@5 | 0.93 | — | Often finds correct file but wrong section |
-| Answerability accuracy | 1.00 | — | Unanswerable questions handled correctly |
+Measured on the 43 answerable questions. Full output: [`demo/evaluation_report.txt`](demo/evaluation_report.txt).
 
+| Metric | Right file | Right section |
+|--------|-----------|---------------|
+| Hit@1 | 0.767 | 0.558 |
+| Hit@5 | 0.953 | 0.791 |
+| Recall@5 | 0.930 | 0.717 |
+| MRR | 0.839 | 0.646 |
 
-1. **Source vs chunk gap (76% vs 32% Hit@5)** — The system often retrieves the correct runbook/postmortem but ranks the wrong section first (e.g. `#what-happened` instead of `#root-cause`). This is a real failure mode for incident RAG and motivates reranking / better embeddings.
+nDCG@5 is 0.642.
 
-2. **Thresholds are calibrated to this corpus** — Not industry benchmarks. They encode "don't regress below current baseline" for CI/demo gating, not "production-ready retrieval."
+The main weakness is finding the right file but the wrong section: 7 of the 9 misses. CI fails if file Hit@1, file Hit@5, file MRR or section Hit@5 drops below its threshold in `.env.example`. The thresholds catch regressions on this corpus; they are not a claim about production quality.
 
-3. **No LLM judge** — Metrics are objective and reproducible. Generation quality is illustrated via `demo/ask_*.json`, not auto-scored.
+### Detecting missing evidence
 
-4. **Answerability at 1.0** — 10 unanswerable questions; retrieval correctly avoids false evidence. Important for ops tools where "I don't know" is better than hallucination.
+When the documents do not contain the answer, `/ask` should say so and set `insufficient_evidence`. This is one run of `qwen3:4b` over all 53 questions. Full answers: [`demo/answer_evaluation.json`](demo/answer_evaluation.json).
 
-5. **Failure taxonomy** — eval report classifies failures (`wrong_section`, `version_confusion`, etc.). See [methodology doc](docs/METHODOLOGY.md).
+| Metric | Result | Better |
+|--------|--------|--------|
+| Missing evidence detected (unanswerable questions flagged) | 7 of 10 | Higher |
+| False alarms (answerable questions flagged) | 5 of 43 | Lower |
 
-### Metrics reference
+The answers are better than the flag. All 10 unanswerable questions got a reply saying the information is missing: nine from the model and one fixed reply because nothing was retrieved. The flag missed three of them because it matches set phrases such as "insufficient evidence". Of the five false alarms, one was a correct answer and four were answers that failed to find what they needed.
 
-**Source-level** (filename): Hit@k, Recall@k, Precision@k, MRR — whether the right *document* appears.
+See [the methodology](docs/METHODOLOGY.md) for definitions and limits.
 
-**Chunk-level** (`source#section` logical IDs): same metrics but only counts chunks in `relevant_chunk_ids`. A relevant file with the wrong section does not count.
+## Development
 
-**Ranking**: nDCG@5 supports graded relevance via the `relevance` field in the dataset.
+```bash
+python3.12 -m venv .venv && make install
+```
 
-**Diversity**: unique-source recall, average unique sources@5, max source concentration — reported but not used for pass/fail.
+| Command | What it does |
+|---------|--------------|
+| `make test`, `make lint`, `make typecheck` | The checks CI runs |
+| `make evaluate` | Retrieval evaluation (needs Qdrant with documents ingested) |
+| `make evaluate-answers` | Missing-evidence evaluation (also needs Ollama; slow on a laptop) |
+| `make demo` | Regenerates most of [`demo/`](demo/) (needs Qdrant and Ollama) |
 
-**Answerability**: for `answerable: false` questions, retrieval should not return labelled relevant chunks.
-
-`evaluation_data/questions.json` contains 53 questions including distractor documents, unanswerable cases, paraphrases, and version-supersession scenarios (`keda-runbook-v1.md` vs current runbook).
-
-### Retrieval diversity settings
-
-| Variable | Default |
-|----------|---------|
-| `RETRIEVAL_CANDIDATE_K` | 20 |
-| `RETRIEVAL_TOP_K` | 5 |
-| `MAX_CHUNKS_PER_SOURCE` | 2 |
-| `NEAR_DUPLICATE_SIMILARITY_THRESHOLD` | 0.95 |
-
+CI also builds the image, starts the Compose stack, ingests into an empty database and runs the retrieval evaluation.
 
 ## Design decisions
 
-| Decision | Rationale |
-|----------|-----------|
-| Plain Python, no LangChain | Keeps retrieval logic visible and debuggable |
-| Sentence Transformers + Qdrant | Simple, well-understood embedding and vector search stack |
-| Ollama for generation | Local, configurable LLM without cloud API dependency |
-| Separate `/search` and `/ask` | Retrieval can be inspected independently of generation |
-| Structure-aware chunking | Preserves Markdown headings and YAML resource boundaries |
-| Deterministic chunk IDs | Enables skip-on-re-ingest without duplicates |
-| Citation labels in retrieval layer | Generation receives pre-labeled sources |
-| No LLM judge in evaluation v1 | Objective retrieval metrics only; no fabricated quality scores |
+| Decision | Reason |
+|----------|--------|
+| No LangChain | Retrieval logic stays visible and easy to debug |
+| Local LLM through Ollama | No cloud API or data leaving the machine |
+| Separate `/search` and `/ask` | Shows whether a bad answer came from retrieval or generation |
+| Deterministic chunk IDs | Unchanged chunks are skipped on re-ingest |
+| No LLM judge | Retrieval scores stay reproducible |
 
+## Known limitations
 
-## Planned improvements
+- The `insufficient_evidence` flag relies on matching phrases, so it misses some answers that say the information is missing.
+- Answers took 45 seconds on average and up to 104 on a laptop with `qwen3:4b`. Requests fail after 120.
+- Ingestion runs in the request and blocks other requests until it finishes.
+- Re-ingesting an edited document without `force` leaves its old chunks in Qdrant.
+- `/health` returns HTTP 200 even when Qdrant is down, so it is not a readiness check.
+- Deprecated documents are labelled in metadata but not ranked lower.
+- There is no authentication.
 
-- Cross-encoder reranking after vector retrieval
-- Hybrid search (BM25 + dense vectors)
-- Incremental ingestion with content-hash change detection
-- LLM-based evaluation with human-reviewed golden answers
-- OpenTelemetry tracing alongside Prometheus metrics
+## Next steps
+
+- Have the model return the insufficient-evidence flag as structured output
+- Helm chart with separate liveness and readiness probes
+- Reproduce the oscillation on a `kind` cluster and ingest its real events and metrics
+- Compare a cross-encoder reranker and hybrid search against the current baseline
