@@ -71,10 +71,10 @@ progress { width: 180px; accent-color: var(--series-1); }
 .status.critical .icon { background: var(--critical); }
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 0; }
-#tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+#tiles, .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 .figure { font-size: 28px; font-weight: 600; margin: 2px 0; }
 .note { font-size: 13px; color: var(--muted); }
-#charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 12px; margin: 12px 0 24px; }
+#charts, .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 12px; margin: 12px 0 24px; }
 figcaption { margin-bottom: 10px; }
 .empty { color: var(--muted); text-align: center; padding: 32px; }
 
@@ -121,6 +121,23 @@ code { font: 0.92em ui-monospace, Menlo, monospace; background: var(--hover); bo
 .caveat { margin-top: 10px; }
 .sources .path { margin-right: 8px; }
 .sources .status { margin-left: 8px; }
+
+.title { display: flex; gap: 16px; align-items: center; margin-bottom: 2px; }
+.api-bar { display: flex; gap: 12px; align-items: center; min-height: 34px; margin-bottom: 16px; }
+.range { margin-left: auto; }
+.ask-card { margin-top: 12px; }
+.ask-result { max-height: 260px; overflow: auto; }
+.readout { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 6px; }
+.readout strong { color: var(--text); }
+.readout .key { display: inline-block; width: 12px; height: 2px; margin-right: 6px; vertical-align: middle; }
+.series-1 { fill: var(--series-1); stroke: var(--series-1); background: var(--series-1); }
+.series-2 { fill: var(--series-2); stroke: var(--series-2); background: var(--series-2); }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.dot { stroke: var(--surface); stroke-width: 2; }
+.crosshair { stroke: var(--muted); stroke-width: 1; }
+.ask { display: flex; gap: 8px; margin: 12px 0; }
+.ask input { flex: 1; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--page); }
+ol.sources { list-style: none; margin: 0; padding: 0; }
 
 #tooltip { position: fixed; z-index: 10; pointer-events: none; padding: 6px 10px; border-radius: 6px; background: var(--text); color: var(--surface); font-size: 12px; max-width: 280px; }
 @media (max-width: 900px) {

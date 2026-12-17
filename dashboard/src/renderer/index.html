@@ -3,17 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'" />
-    <title>RAGOps evaluation</title>
+    <title>RAGOps dashboard</title>
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
     <header>
       <div>
-        <h1>RAGOps evaluation</h1>
+        <div class="title">
+          <h1>RAGOps</h1>
+          <div id="tabs" class="segmented" role="group" aria-label="View"></div>
+        </div>
         <p id="source" class="muted"></p>
       </div>
-      <div class="actions">
+      <div id="evaluation-actions" class="actions">
         <div id="results-choice" class="segmented" role="group" aria-label="Results shown"></div>
         <button id="run-search" type="button">Test search</button>
         <button id="run-answers" type="button" class="primary">Test answers</button>
@@ -21,7 +24,7 @@
     </header>
     <section id="services" aria-label="Services"></section>
     <section id="run" aria-live="polite" hidden></section>
-    <main>
+    <main id="evaluation">
       <section id="tiles" aria-label="Summary"></section>
       <section id="charts" aria-label="Charts"></section>
       <section id="questions" aria-labelledby="questions-title">
@@ -38,6 +41,7 @@
         </div>
       </section>
     </main>
+    <main id="live" hidden></main>
     <div id="tooltip" role="status" hidden></div>
   </body>
 </html>

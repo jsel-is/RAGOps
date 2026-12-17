@@ -4,6 +4,7 @@ from unittest.mock import MagicMock
 
 import numpy as np
 import pytest
+from prometheus_client import REGISTRY
 
 from app.config import Settings
 from app.models.domain import DocumentChunk, DocumentMetadata
@@ -88,3 +89,16 @@ def test_retriever_empty_results(mock_store: MagicMock, mock_embedding: MagicMoc
     retriever = Retriever(store=mock_store, embedding_service=mock_embedding, settings=settings)
     results = retriever.retrieve("query with no matches")
     assert results == []
+
+
+def test_retriever_records_embedding_and_query_time(
+    mock_store: MagicMock,
+    mock_embedding: MagicMock,
+) -> None:
+    def count(name: str) -> float:
+        return REGISTRY.get_sample_value(f"ragops_{name}_duration_seconds_count") or 0.0
+
+    mock_store.query_vectors.return_value = []
+    before = count("embedding"), count("vector_query")
+    Retriever(store=mock_store, embedding_service=mock_embedding).retrieve("question")
+    assert (count("embedding"), count("vector_query")) == (before[0] + 1, before[1] + 1)

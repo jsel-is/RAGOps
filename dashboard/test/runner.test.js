@@ -3,7 +3,7 @@ import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { loadSettings, parseEnv, parseProgress, startJob } from "../src/runner.js";
+import { loadSettings, parseEnv, parseProgress, startApi, startJob } from "../src/runner.js";
 
 /** A repo whose "python" is a shell script, so no real evaluation runs. */
 function fakeRepo(script) {
@@ -64,4 +64,19 @@ test("settings come from the environment, then .env, then defaults", () => {
   assert.equal(settings.qdrantUrl, "http://env:2");
   assert.equal(settings.ollamaUrl, "http://localhost:11434");
   assert.deepEqual(parseEnv("#A=1\nB = 2"), { B: "2" });
+});
+
+test("the API start waits until it is ready, and reports why it failed", async () => {
+  let exits = 0;
+  const options = { url: "http://localhost:8000", onExit: () => (exits += 1), timeoutMs: 3000 };
+  let checks = 0;
+  const server = startApi({ ...options, repo: fakeRepo("exec sleep 30"), isReady: async () => (checks += 1) > 1 });
+  assert.deepEqual(await server.ready, { ok: true });
+  server.stop();
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  assert.equal(exits, 1);
+
+  const broken = startApi({ ...options, repo: fakeRepo("echo 'ERROR: address already in use' >&2; exit 1"), isReady: async () => false });
+  assert.deepEqual(await broken.ready, { ok: false, message: "ERROR: address already in use" });
+  assert.equal(exits, 1);
 });
