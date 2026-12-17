@@ -101,7 +101,7 @@ python3.12 -m venv .venv && make install
 | `make test`, `make lint`, `make typecheck` | The checks CI runs |
 | `make evaluate` | Retrieval evaluation (needs Qdrant with documents ingested) |
 | `make evaluate-answers` | Missing-evidence evaluation (also needs Ollama; slow on a laptop) |
-| `make dashboard` | Opens the [evaluation dashboard](dashboard/README.md) (needs Node.js 22.12+) |
+| `make dashboard` | Opens the [desktop dashboard](dashboard/README.md) for the evaluation and the live API (needs Node.js 22.12+) |
 | `make demo` | Regenerates most of [`demo/`](demo/) (needs Qdrant and Ollama) |
 
 CI also builds the image, starts the Compose stack, ingests into an empty database and runs the retrieval evaluation.

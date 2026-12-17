@@ -48,13 +48,56 @@ export function loadSettings(repo, environment = process.env) {
     collection: values.QDRANT_COLLECTION || "ragops_documents",
     ollamaUrl: values.OLLAMA_URL || "http://localhost:11434",
     model: values.OLLAMA_MODEL || "qwen3:4b",
+    apiUrl: values.RAGOPS_API_URL || "http://localhost:8000",
   };
+}
+
+const pythonPath = (repo) => path.join(repo, ".venv", "bin", "python");
+const NO_PYTHON = "Python environment not found. Run: python3.12 -m venv .venv && make install";
+
+/**
+ * Start the API and wait until isReady() is true. Returns { ready, stop() }, where
+ * ready resolves to { ok, message }. onExit runs if it stops after it was ready.
+ */
+export function startApi({ repo, url, isReady, onExit, timeoutMs = 60_000 }) {
+  const python = pythonPath(repo);
+  if (!existsSync(python)) return { ready: Promise.resolve({ ok: false, message: NO_PYTHON }), stop() {} };
+  const port = new URL(url).port || "80";
+  const child = spawn(python, ["-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", port], {
+    cwd: repo,
+    stdio: ["ignore", "ignore", "pipe"],
+  });
+  let lastLine = "";
+  let running = true;
+  let started = false;
+  child.stderr.setEncoding("utf8");
+  child.stderr.on("data", (data) => (lastLine = data.trim().split("\n").findLast((line) => /error/i.test(line)) ?? lastLine));
+  const stopped = () => {
+    if (running && started) onExit();
+    running = false;
+  };
+  child.on("error", (error) => ((lastLine = error.message), stopped()));
+  child.on("close", stopped);
+
+  const ready = (async () => {
+    const deadline = Date.now() + timeoutMs;
+    while (running && Date.now() < deadline) {
+      if (await isReady()) {
+        started = running;
+        if (started) return { ok: true };
+      }
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    }
+    child.kill();
+    return { ok: false, message: lastLine || "The API did not start in time." };
+  })();
+  return { ready, stop: () => child.kill() };
 }
 
 /** Run a job. Returns { finished: Promise<{ok, cancelled, message}>, cancel() }. */
 export function startJob(name, { repo, output, onProgress }) {
   if (!Object.hasOwn(JOBS, name)) throw new Error(`Unknown job: ${name}`);
-  const python = path.join(repo, ".venv", "bin", "python");
+  const python = pythonPath(repo);
   let child = null;
   let cancelled = false;
 
@@ -80,7 +123,7 @@ export function startJob(name, { repo, output, onProgress }) {
 
   const finished = (async () => {
     if (!existsSync(python)) {
-      return { ok: false, message: "Python environment not found. Run: python3.12 -m venv .venv && make install" };
+      return { ok: false, message: NO_PYTHON };
     }
     for (const step of JOBS[name].steps(python, output)) {
       if (cancelled) break;

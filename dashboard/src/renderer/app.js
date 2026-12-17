@@ -1,11 +1,13 @@
+import { renderAnswer } from "./answer.js";
 import { searchChart, timeChart } from "./charts.js";
 import { answerTimes, buildRows, FILTERS, filterRows, FLAGS, mean, OUTCOMES } from "./data.js";
 import { h, status } from "./dom.js";
+import { createLive } from "./live.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { results: null, view: "saved", services: null, job: null, notice: null, filter: "all", text: "", selected: null };
+const state = { tab: "evaluation", results: null, view: "saved", services: null, job: null, notice: null, filter: "all", text: "", selected: null };
 
-const JOB_LABELS = { search: "Testing search", answers: "Testing answers", prepare: "Starting Qdrant and loading documents" };
+const JOB_LABELS = { search: "Testing search", answers: "Testing answers", prepare: "Starting Qdrant and loading documents", api: "Starting the API" };
 const date = (value) => new Date(value).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 
 /** The chosen results. A latest run of one kind is shown beside the saved other kind. */
@@ -29,7 +31,15 @@ function renderHeader() {
   const parts = [];
   if (search) parts.push(`Search tested ${date(search.timestamp)}`);
   if (answers) parts.push(`Answers tested ${date(answers.timestamp)} with ${answers.model}`);
-  $("source").textContent = parts.join(" · ") || "No results yet";
+  const evaluation = state.tab === "evaluation";
+  segmented($("tabs"), [["evaluation", "Evaluation"], ["live", "Live"]], state.tab, (tab) => {
+    state.tab = tab;
+    render();
+  });
+  $("evaluation").hidden = !evaluation;
+  $("live").hidden = evaluation;
+  $("evaluation-actions").hidden = !evaluation;
+  $("source").textContent = evaluation ? parts.join(" · ") || "No results yet" : "What the running API is doing, updated every 5 seconds";
   $("results-choice").hidden = !latest.search && !latest.answers;
   segmented($("results-choice"), [["saved", "Saved in repo"], ["latest", "Latest run"]], state.view, (view) => {
     state.view = view;
@@ -53,7 +63,7 @@ function renderServices() {
       ? ready(true, `Qdrant ready, ${services.chunks} chunks`)
       : ready(false, "", services.qdrant ? "Qdrant has no documents" : "Qdrant is not running"),
     !(services.qdrant && services.chunks) &&
-      h("button", { type: "button", class: "small", disabled: Boolean(state.job), onclick: () => start("prepare") }, "Start and load documents"),
+      h("button", { type: "button", class: "small", disabled: Boolean(state.job), onclick: () => start("prepare") }, "Start Qdrant and load documents"),
     ready(services.modelReady, `Ollama ready, ${services.model}`, model),
   );
   // replaceChildren turns `false` into text, so drop it.
@@ -71,7 +81,7 @@ function renderRun() {
       h("strong", {}, JOB_LABELS[name]),
       h("progress", progress ? { max: progress.total, value: progress.done } : {}),
       h("span", { class: "muted grow" }, progress ? `${progress.done} of ${progress.total}${question ? ` · ${question}` : ""}` : "Starting…"),
-      h("button", { type: "button", class: "small", onclick: () => window.ragops.cancel() }, "Cancel"),
+      ...(name === "api" ? [] : [h("button", { type: "button", class: "small", onclick: () => window.ragops.cancel() }, "Cancel")]),
     );
   } else if (state.notice) {
     box.className = `notice ${state.notice.kind}`;
@@ -198,25 +208,6 @@ function renderDetail(row) {
   $("detail").scrollTop = 0;
 }
 
-const SECTIONS = new Set(["Summary", "Evidence", "Likely causes", "Recommended next checks", "Uncertainty"]);
-
-/** Show `text in backticks` as code. */
-const withCode = (text) => text.split(/`([^`\n]+)`/).map((part, index) => (index % 2 ? h("code", {}, part) : part));
-
-function renderAnswer(text) {
-  return text.split("\n\n").flatMap((block) => {
-    const [first, ...rest] = block.split("\n");
-    if (!SECTIONS.has(first)) return [h("p", {}, block)];
-    const bullets = rest.filter((line) => line.startsWith("- "));
-    return [
-      h("h4", {}, first),
-      bullets.length === rest.length && rest.length
-        ? h("ul", {}, bullets.map((line) => h("li", {}, withCode(line.slice(2)))))
-        : h("p", {}, withCode(rest.join("\n"))),
-    ];
-  });
-}
-
 function renderQuestions() {
   const { search, answers } = current();
   const rows = buildRows(search, answers);
@@ -232,12 +223,30 @@ function render() {
   renderCharts(results);
   renderQuestions();
   renderRun();
+  live.render();
 }
 
 async function refreshServices() {
   state.services = await window.ragops.checkServices();
   renderHeader();
   renderServices();
+}
+
+/** Start whatever is missing, then the API. */
+async function startEverything() {
+  await refreshServices();
+  if (!state.services.qdrant || !state.services.chunks) {
+    await start("prepare");
+    if (state.notice.kind !== "good") return;
+  }
+  state.job = { name: "api", progress: null };
+  state.notice = null;
+  render();
+  const result = await window.ragops.startApi();
+  state.job = null;
+  state.notice = result.ok ? null : { kind: "critical", text: result.message };
+  await refreshServices();
+  render();
 }
 
 async function start(name) {
@@ -270,6 +279,13 @@ window.ragops.onProgress((progress) => {
 });
 window.addEventListener("focus", () => state.job || refreshServices());
 
+const live = createLive($("live"), { startEverything, isBusy: () => Boolean(state.job), services: () => state.services });
+window.ragops.onSamples((update) => {
+  live.update(update);
+  if (state.tab === "live" && !state.job) refreshServices();
+});
+
 state.results = await window.ragops.loadResults();
 render();
+live.update(await window.ragops.getLive());
 await refreshServices();

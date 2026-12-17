@@ -25,7 +25,8 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
         start = time.perf_counter()
         response = await call_next(request)
         duration = time.perf_counter() - start
-        endpoint = request.url.path
+        # Use the route, not the URL: every unknown URL would otherwise add a new time series.
+        endpoint = getattr(request.scope.get("route"), "path", "unmatched")
         REQUEST_LATENCY.labels(method=request.method, endpoint=endpoint).observe(duration)
         REQUEST_COUNT.labels(
             method=request.method,

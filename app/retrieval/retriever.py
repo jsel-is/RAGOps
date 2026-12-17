@@ -5,6 +5,7 @@ from app.embeddings.service import EmbeddingService, get_embedding_service
 from app.logging_config import get_logger
 from app.models.api import SearchFilters
 from app.models.domain import RetrievedChunk
+from app.observability.metrics import EMBEDDING_DURATION, VECTOR_QUERY_DURATION
 from app.retrieval.diversity import apply_diversity_controls
 from app.retrieval.filters import build_qdrant_filter
 from app.retrieval.qdrant_store import QdrantStore
@@ -40,14 +41,16 @@ class Retriever:
         effective_min_score = minimum_score or self._settings.minimum_similarity_score
         candidate_k = max(self._settings.retrieval_candidate_k, effective_top_k)
 
-        query_vector = self._embedding_service.embed_query(query)
+        with EMBEDDING_DURATION.time():
+            query_vector = self._embedding_service.embed_query(query)
         qdrant_filter = build_qdrant_filter(filters)
 
-        raw_results = self._store.query_vectors(
-            vector=query_vector.tolist(),
-            top_k=candidate_k,
-            filters=qdrant_filter,
-        )
+        with VECTOR_QUERY_DURATION.time():
+            raw_results = self._store.query_vectors(
+                vector=query_vector.tolist(),
+                top_k=candidate_k,
+                filters=qdrant_filter,
+            )
 
         filtered: list[RetrievedChunk] = []
         for chunk, score in raw_results:

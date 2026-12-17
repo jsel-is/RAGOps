@@ -50,6 +50,15 @@ def test_metrics_endpoint(client: TestClient) -> None:
     assert "ragops_request_count" in response.text
 
 
+def test_unknown_urls_share_one_metric_label(client: TestClient) -> None:
+    client.get("/no-such-page-1")
+    client.get("/health")
+    metrics = client.get("/metrics").text
+    assert 'endpoint="unmatched"' in metrics
+    assert 'endpoint="/health"' in metrics
+    assert "no-such-page" not in metrics
+
+
 def test_search_endpoint(client: TestClient) -> None:
     with patch.object(Retriever, "retrieve", return_value=_mock_retrieved()):
         response = client.post("/search", json={"query": "why oscillation?"})

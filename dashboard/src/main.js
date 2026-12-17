@@ -3,7 +3,8 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadSettings, startJob } from "./runner.js";
+import { addSample, isRagops, snapshot } from "./renderer/live-data.js";
+import { loadSettings, startApi, startJob } from "./runner.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "..", "..");
@@ -15,6 +16,11 @@ const SAVED = {
 
 let window = null;
 let job = null;
+let api = null;
+let samples = [];
+
+const SCRAPE_MS = 5000;
+const QUESTION_LIMIT = 500;
 
 const runFile = (name) => path.join(runsDir, `${name}.json`);
 
@@ -50,6 +56,63 @@ async function checkServices() {
   };
 }
 
+async function scrape() {
+  try {
+    const response = await fetch(`${loadSettings(repo).apiUrl}/metrics`, { signal: AbortSignal.timeout(4000) });
+    const text = await response.text();
+    return response.ok && isRagops(text) ? snapshot(text) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function sample() {
+  const values = await scrape();
+  samples = addSample(samples, { time: Date.now(), values });
+  window?.webContents.send("live:samples", liveState());
+}
+
+const liveState = () => ({ samples, startedHere: Boolean(api) });
+
+async function startServer() {
+  if (await scrape()) return { ok: true };
+  if (api) return { ok: false, message: "The API is already starting." };
+  const server = startApi({
+    repo,
+    url: loadSettings(repo).apiUrl,
+    isReady: scrape,
+    onExit: () => {
+      api = null;
+      sample();
+    },
+  });
+  api = server;
+  const result = await server.ready;
+  if (!result.ok) api = null;
+  await sample();
+  return result;
+}
+
+async function ask(question) {
+  if (typeof question !== "string" || !question.trim()) return { ok: false, message: "Type a question first." };
+  const started = performance.now();
+  try {
+    const response = await fetch(`${loadSettings(repo).apiUrl}/ask`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: question.trim().slice(0, QUESTION_LIMIT) }),
+    });
+    const body = await response.json();
+    const seconds = (performance.now() - started) / 1000;
+    if (!response.ok) return { ok: false, message: String(body.detail ?? `The API returned ${response.status}`) };
+    return { ok: true, seconds, answer: body.answer, sources: body.sources, missingEvidence: body.insufficient_evidence };
+  } catch {
+    return { ok: false, message: "The API did not respond." };
+  } finally {
+    sample();
+  }
+}
+
 async function run(name) {
   if (job) return { ok: false, message: "Another run is in progress." };
   await mkdir(runsDir, { recursive: true });
@@ -79,7 +142,7 @@ function createWindow() {
     height: 880,
     minWidth: 820,
     minHeight: 560,
-    title: "RAGOps evaluation",
+    title: "RAGOps dashboard",
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#111111" : "#f7f7f7",
     webPreferences: { preload: path.join(here, "preload.cjs"), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
@@ -97,10 +160,19 @@ ipcMain.handle("results:load", loadResults);
 ipcMain.handle("services:check", checkServices);
 ipcMain.handle("run:start", (_event, name) => run(name));
 ipcMain.handle("run:cancel", () => job?.cancel());
+ipcMain.handle("live:get", liveState);
+ipcMain.handle("live:start", startServer);
+ipcMain.handle("live:stop", () => api?.stop());
+ipcMain.handle("live:ask", (_event, question) => ask(question));
 
 app.whenReady().then(() => {
   createWindow();
+  sample();
+  setInterval(sample, SCRAPE_MS);
   app.on("activate", () => BrowserWindow.getAllWindows().length || createWindow());
 });
 app.on("window-all-closed", () => process.platform !== "darwin" && app.quit());
-app.on("before-quit", () => job?.cancel());
+app.on("before-quit", () => {
+  job?.cancel();
+  api?.stop();
+});
